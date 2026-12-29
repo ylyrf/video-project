@@ -1,0 +1,10 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.sha256 text eol=lf
+*.html text eol=lf
+*.png binary
+*.flac binary
+/ink_pilot/out/*.mp4 filter=lfs diff=lfs merge=lfs -text

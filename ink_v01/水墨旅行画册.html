@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风在哪里 · 小企鹅的环球旅行日记</title>
+<style>
+:root{--ink:#203c3c;--d:#526963;--red:#a93d27;--line:#cfcdbf;--bg:#f8f5ec;--song:"Songti SC","STSong","SimSun","Noto Serif SC",serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.7 "Microsoft Yahei","Pingfang SC",sans-serif}
+button,a{cursor:pointer;color:inherit;text-decoration:none;border:none;background:transparent;padding:0;font:inherit}button:hover,a:hover{color:var(--red)}:focus-visible{outline:3px solid #986529;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1,h2,h3,.lead{font-family:var(--song);font-weight:bold}img{display:block;width:100%;height:auto}
+main{width:92%;max-width:1540px;margin:0 auto}
+header,nav,.between,.btns,.pair,.ident,.top{display:flex;align-items:center;gap:17px}.between,header,.top{justify-content:space-between}
+header{padding:17px 0;border-bottom:1px solid var(--line)}.ident{gap:12px}.stamp{border-radius:7% 14%;background:var(--red);color:#fff7e6;padding:5px;font:700 15px/1.06 var(--song);transform:rotate(-3deg);letter-spacing:1px}
+h1{font-size:24px;letter-spacing:1.5px}nav{font-size:14px;gap:26px}nav button[aria-pressed=true]{color:var(--red);box-shadow:0 2px var(--red)}.top{padding:19px 0 14px}
+h2{font-size:clamp(24px,2.1vw,36px);letter-spacing:.06em}.eyebrow{font-size:13px;letter-spacing:.11em;color:var(--red);white-space:nowrap}.hints,small,.caption,footer{color:var(--d);font-size:13px}
+.scene{display:grid;grid-template-columns:minmax(0,3.2fr) minmax(283px,1fr);gap:clamp(24px,2.55vw,43px);align-items:stretch}
+#zoom{cursor:zoom-in;align-self:center;background:#e2ded2;overflow:hidden;aspect-ratio:1672/941;box-shadow:0 2px 12px #36251512}
+aside{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:8px 2px}
+h3{font-size:clamp(26px,2vw,35px);line-height:1.4;letter-spacing:.04em;margin:15px 0 11px}
+.lead{font-size:clamp(17px,1.3vw,22px);line-height:1.65;margin:0 0 12px}.body{color:#314b48;font-size:clamp(15px,1.06vw,18px);line-height:1.93}
+.caption{margin:20px 0 24px;padding:10px 0 0;border-top:1px solid var(--line);line-height:1.8}.caption b{color:#8d442b;margin-right:8px;font-weight:normal}
+.btns{gap:8px}.btns button,#close,.more{font-size:14px;border:1px solid #819089;border-radius:100px;padding:7px 16px}.btns button:last-of-type{background:var(--ink);color:var(--bg)}.btns button:hover,.more:hover{background:#e4e7df;color:#203c3c}.btns button:disabled{opacity:.38;cursor:default}.btns a{margin-left:auto;font-size:13px;color:var(--red)}
+#strip{display:grid;gap:11px;margin:22px 0 11px;grid-template-columns:repeat(var(--n,8),minmax(0,1fr))}
+.thumb{display:flex;flex-direction:column;gap:7px;text-align:left;min-width:0}.thumb[aria-pressed=true]{color:var(--red)}.thumb img{opacity:.72;aspect-ratio:1672/941}.thumb[aria-pressed=true] img{opacity:1;outline:2px solid var(--red);outline-offset:2px}.thumb:hover img{opacity:1}
+.thumb span{width:100%;white-space:nowrap;font-size:13px;text-overflow:ellipsis;overflow:hidden}
+#after{margin-bottom:40px;color:var(--d);font-size:14px;line-height:1.8}
+section{border-top:1px solid var(--line);padding-top:30px;margin-bottom:40px;scroll-margin-top:16px}
+.intro{max-width:780px;margin:14px 0 26px;font-size:16px;color:#384c48;line-height:1.9}
+summary{display:grid;align-items:center;gap:22px;grid-template-columns:2.6em 1fr 1.45fr 1fr 4em 1.3em;cursor:pointer;list-style:none;padding:16px 4px}
+summary:hover,details[open]>summary{color:var(--red)}summary::-webkit-details-marker{display:none}summary:after{content:"＋";font-size:18px;text-align:right}details[open]>summary:after{content:"－"}details{border-top:1px solid var(--line)}summary b{font:700 21px/1.4 var(--song)}summary em{color:var(--red);font-style:normal;font-size:13px;font-variant-numeric:tabular-nums}summary .sw{color:var(--d);font-size:14px}.duration{text-align:right;font-size:14px}
+.shots{max-width:1050px;margin:2px 4% 22px}.shot{padding:10px 0;display:grid;grid-template-columns:9em auto;line-height:1.9;gap:15px}.shot span{font-size:14px;color:var(--d);line-height:2.15}.shot+.shot{border-top:1px dashed #ddd7c9}.next{font-size:14px;color:#804636;padding-top:11px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px}dialog{inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;color:white;background:#0c1c1c;padding:0;border:0}
+dialog[open]{display:flex;flex-direction:column}#bar{display:flex;padding:10px 4vw;align-items:center;gap:18px}#bar button:hover{color:#ffbe91}#big{height:0;flex:1;overflow:auto;display:flex}#full{height:100%;object-fit:contain;cursor:zoom-in;margin:auto}#big.loupe #full{width:auto;height:auto;max-width:none;cursor:zoom-out}#bigTitle{flex:1;font-size:15px}
+@media(max-width:1050px){.scene{grid-template-columns:minmax(0,1fr) 270px;gap:20px}.caption{margin:12px 0}aside{padding:0}h3{margin:8px 0}.body{font-size:14px}.thumb span{font-size:12px}.sw{display:none}summary{grid-template-columns:2em 1fr 1.45fr 4em 1em}.hints{display:none}.top{padding:14px 0}}
+@media(max-width:840px){main{width:92%}header{align-items:flex-start;flex-direction:column;gap:13px;padding:13px 0}h1{font-size:21px}nav{font-size:14px;gap:16px;justify-content:space-between;width:100%}.top .pair{display:block}.top h2{margin-top:3px}.scene{display:flex;flex-direction:column;gap:14px}#zoom{width:100%}#strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.thumb span{font-size:11px}.thumb{gap:4px}.body,.intro{font-size:15px}.lead{margin:2px 0 5px}.btns button{padding:6px 13px}.btns a{font-size:14px}summary{grid-template-columns:1.7em 5.4em 1fr 2.9em 1em;gap:4px;padding:12px 0;font-size:14px}summary b{font-size:16px}.duration{font-size:12px}.shot{display:block}.shots{font-size:15px;margin:0 0 18px}.shot span{display:block}.more{font-size:12px;white-space:nowrap;padding:5px 10px}.between h2{font-size:22px}#bar{gap:12px;font-size:13px}#bigTitle{font-size:13px}#close{padding:5px 9px}#after{font-size:12px}.caption{font-size:13px}.eyebrow{font-size:12px}footer.between{display:block}h3{font-size:24px}.stamp{font-size:12px}}
+[hidden]{display:none!important}.viewStation{font-size:14px;color:var(--red);padding-top:10px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:1672/941}
+.grid4 img{height:100%;object-fit:cover;min-height:0;min-width:0}
+#grid2{width:min(100vw,calc((100dvh - 70px)*1.777));margin:auto;cursor:zoom-in;flex:none}
+#big.loupe #grid2{width:2000px;cursor:zoom-out}
+#extra{font-size:13px;padding:7px 10px}#save{margin-left:auto}
+@media(max-width:840px){summary{grid-template-columns:1.5em 5em 1fr 2.7em 1.4em}nav{font-size:13px;gap:8px}.thumb span{font-size:10.5px}main{width:93%}}
+#films{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap;padding:15px 0 0;font-size:14px}
+#films a,.playStation{display:inline-block;color:#943620;font-weight:bold}
+#films a:first-child{font-weight:normal;background:#923722;color:#fffaef;padding:5px 18px;border-radius:22px}
+#films a:hover,.playStation:hover{text-decoration:underline}
+#films span{font-size:13px;color:var(--d)}
+.playStation{font-size:14px;margin-right:18px}
+</style></head>
+<body><main id="top"><header><div class="ident"><div class="stamp">水墨<br>旅行</div><h1>小企鹅的环球旅行日记</h1></div>
+<nav aria-label="画册目录"><button id="tour">十六站</button><button id="mount">爬山详图</button><button id="design">角色与风景</button><a href="#story">逐镜表 ↓</a></nav></header>
+<div id="films">
+<a href="../ink_pilot/out/小企鹅的环球旅行日记_风在哪里.mp4">▶ 播放整片　06:26</a>
+<a href="../ink_pilot/out/小企鹅的环球旅行日记_张家界样片.mp4">张家界样片　00:30</a>
+<span>展开逐镜表，可从任一站开始看。</span></div>
+<div class="top"><div class="pair"><span class="eyebrow" id="kicker"></span><h2 id="headline"></h2></div><span class="hints">点画面放大　·　按 ← → 翻页</span></div>
+<div class="scene"><button id="zoom" aria-label="放大原画"><img id="hero" alt=""><span hidden class="grid4" id="grid1"></span></button><aside aria-live="polite">
+<div class="between"><div class="eyebrow" id="label"></div><small id="page"></small></div>
+<h3 id="title"></h3><p class="lead" id="lead"></p><p class="body" id="copy"></p><div class="caption"><b id="sub"></b><span id="note"></span></div>
+<div class="btns"><button id="prev">← 上一张</button><button id="next">下一张 →</button><a id="save">保存原图 ↓</a><button hidden id="extra">八张详图</button></div>
+</aside></div><div id="strip"></div><p id="after"></p>
+<section id="story"><div class="between"><h2>风在哪里 · 十六站</h2><button class="more" id="expand">全部展开</button></div>
+<p class="intro">小企鹅想给风拍一张照片。它从雪山出发，一路追着炊烟、花瓣和水里的金光。等到最后一晚，它才在那张围巾糊了一脸的照片里，找到了风。<br><small>全片 6 分 26 秒，每站 21～30 秒，共 55 镜。展开各站可看逐镜安排，时间从本站起算。</small></p><div id="list"></div></section>
+<footer class="between"><span>水墨彩绘 · 成片分镜　·　13 张原画与 15 张四格分镜　·　原图 1672 × 941　·　成片 1080p / 24 帧</span><a href="#top">返回画册 ↑</a></footer></main>
+<dialog id="light" aria-label="原画大图"><div id="bar"><span id="bigTitle"></span><button id="back">← 上一张</button><button id="forward">下一张 →</button><button id="close">关闭</button></div><div id="big"><img id="full" alt=""><div hidden class="grid4" id="grid2"></div></div></dialog>
+<script>
+const chapters=[[[7,"镜一 · 起","00–04 秒","山脚望松","石阶尽头，有棵弯弯的松树。","让它先听到溪水，走近，抬头。树冠被阳光照亮，它兴奋地指向山顶，抬脚迈上第一级。","先把山脚、石阶、松树放在同一幅画里。"],[8,"镜一 · 跟","04–09 秒","一口气蹦上去","它以为，蹦几下就会到。","接住刚迈出的脚。先连蹦两级，甩出几滴水。过弯后步子变小，连背包都快把它拽住了。再抬头，前面还剩好高一级。","贴着石阶向右上方跟，松树变近，溪声变小。"],[9,"镜二 · 起","09–11 秒","差一点点","脚底扑了个空。","两只鳍扒住石沿，它鼓着腮帮子用力一蹬。身体刚上去一点又滑了回来。它停住，往脚边瞧。","锁住石沿和右边的花，接下来两张都在这个镜头里。"],[12,"镜二 · 承","11–14 秒","这里能踩！","它发现石壁上凸出了一小块。","小脚往下探，碰到凸石，先试着压了压。脚踩牢了，双鳍再撑，肩膀往前送。背包还在往下坠，肚皮已经压到了石沿。","脚先承重，身体才升高。看清借力的地方。"],[10,"镜二 · 落","14–17 秒","肚皮先到了","两只脚还在空中扑腾，它已经笑了。","肚皮一滑，相机在身旁轻轻一磕。它趴着笑了，喘两口气才撑起身，转头看向来路。","动作做完再换视角，留住趴下后的两次呼吸。"],[11,"镜三 · 回望","17–21 秒","原来这么高","刚才那条小溪，已经细得像根线。","它靠着松树掀起帽檐。找到山脚的小溪，脚尖得意地晃了两下。听到滴答一声，它抬头。","等它转头才反向看山下。让溪水、栏杆和石阶都能认出来。"],[2,"镜三 · 抬头","21–24 秒","谁在敲帽子","松针上还有一颗没落下来的小雨滴。","它伸鳍去接，水滴偏偏挂在喙尖。它一眨眼，风把水滴吹走。它顺着风望向栏杆。","让视线带出转向，风声先于远景。"],[1,"镜四","24–30 秒","云开见山","它本来想拍照，却看得忘了按快门。","跟它走到栏杆边，越过肩膀。山腰的细瀑和云里的远河一点点显出来。它把刚举起的相机放下，安安静静看了一会儿。","最后四秒不切。留给云、围巾和一起看山的人。"]],[[0,"人物","角色设定","小企鹅旅行家","小小的探险家，背着大大的好奇心。","墨色头顶，一点橙色小喙。帽上的蓝镜片、两尾朱红围巾、卷毯背包和相机让我们从背后也能认出它。","远景认轮廓，近景认眼神。"],[4,"表演","六个关键姿势","跑起来，转个圈","小孩子的心思，常常比脚先跑出去。","先偷瞄一眼，压低身子，再把步子一下子迈开。蹬离地面、扭身，落地一下没站稳，单脚晃一晃才笑起来。","按场景分别取用这些姿势，每次起跑都有原因。"],[6,"京都","胭脂 · 豆青 · 淡金","和影子赛跑","它悄悄换了一只脚，影子也跟着换了。","桥边的花落在影子的帽尖。它假装不动，突然抢跑。转过弯才发现对手躲进了树荫。风吹开树叶，它认真地向重新出现的对手鞠了一躬。","完整一场约 26 秒。急跑只有两三秒，弯道用一个镜头。"],[3,"威尼斯","孔雀绿 · 柿橙 · 藤黄","捞一把碎金","船一晃，它先把已经迈出去的小脚缩了回来。","等它终于上了船，水里的金光引得它慢慢松开船沿。捞了个空，它又用鳍轻轻划了一道。这次是故意的。","视点慢慢降到水线，跟着船，看碎金合拢。"],[5,"冰岛","靛蓝 · 石绿 · 月白","跟极光转个圈","它先在湖里看见天上的绿光。","光带游出了取景框，它才抬头。先用鳍比划，再蹬地转半圈。落地差点没站稳，回头发现，脚印也画出了同一条弧线。","全身入画，保留脚落在雪上的那一刻。"]],[[13,"雪山日出","24 秒 · 4 镜","风从哪儿来","先试风，才举起相机。","雪地里抬脚慢，拔出来时带起一小团松雪。围巾先被风吹起，企鹅闭眼缩脖子。它放下相机，才发现只拍到了天空。","帐篷布先响，风掀围巾时才响快门。"],[14,"欧洲小镇","22 秒 · 3 镜","面包香","它本来打算走另一条路。","香味飘过来，喙尖先拐弯，身子还向前走了半步。贴上玻璃，它捂住快要打出来的喷嚏。接过面包，它在窗下坐好，慢慢掰开。","脚步停住，橱窗的铃声接上纸袋的窸窣声。"],[15,"京都樱花","26 秒 · 4 镜","和影子赛跑","花瓣落在了影子的帽尖。","它先偷试一只脚，再换另一只。光斑一移，它急着抢跑。弯道入荫，影子不见了，它赶紧刹住。等阳光回来，它向这位对手鞠了个躬。","脚先踩稳，再甩鳍找平衡。急跑只用两三秒。"],[16,"威尼斯","26 秒 · 4 镜","捞一把碎金","它先得学会在船上站稳。","船贴岸了，它探脚，船一晃又缩回来。等绳子拉紧才迈上去，张开双鳍站稳。坐下后它试着捞一把金光，最后回头看水纹合拢。","船先对落脚作出反应，接着才是企鹅的重心调整。"],[17,"阿尔卑斯山","22 秒 · 3 镜","窗那边的朋友","窗外怎么也有个小家伙？","缆车一启动，它扶住窗沿。车进山影，玻璃上多了个朋友。它挥鳍、歪头，对方也学它。车厢重回阳光，它朝消失的倒影挥了最后一下。","反光只在窗外变暗时显出来。车启动时背包轻轻一晃。"],[18,"撒哈拉","24 秒 · 4 镜","借风滑下去","脚陷进沙里，坐着下去吧。","它爬上脊线，试探着迈出一步。脚陷进沙里，它索性坐下，用双鳍撑着挪动。滑起来后，鳍尖在沙里划了一道弯。停住了，沙子还从帽檐落下来。","先慢慢挪，坡变陡再加速，坡底逐渐减速。"],[19,"热带雨林","23 秒 · 3 镜","谁敲了三下","哪一片叶子在打鼓？","雨敲在帽顶，它钻到芭蕉叶下。水珠落两下，它用鳍背敲第三下。雨势变密，鼓点里传来水声。它拨开叶子，看见一整面瀑布。","叶子先压弯再回弹。让真实雨点决定它何时接拍。"],[20,"马尔代夫","22 秒 · 3 镜","慢半步的浪","它想看看浪能跑多远。","小脚试水，退回干沙画出一条线。第一朵浪没够到，它往前挪了半步。第二朵浪漫过线，它慌忙收脚，扑通坐下，干脆等下一朵浪把脚托起来。","退潮时沙子从脚趾间往回流，身体跟着水轻轻摇。"],[21,"冰岛","26 秒 · 4 镜","跟极光转个圈","光带游出了取景框。","它从倒影找到天上的极光，先用鳍描一遍，再沿弧线踩上几步，转身一跃。落地歪了一下，回头却惊喜地发现，自己也在雪上画了一条极光。","雪地起跳先压雪，落地留浅坑，脚印要接上起跳点。"],[22,"美国大峡谷","22 秒 · 3 镜","迟到的回声","它拍一下，山也拍一下。","两只鳍碰出一声轻响，它歪头找声音从哪儿来。再拍一下，等山谷回话。这次它踮起脚连拍三下，回声响得让它忍不住捂住耳朵笑。","让第一道回声迟一点，给它留出侧耳听的时间。"],[23,"纽约","23 秒 · 3 镜","雨里的小合奏","等雨停的工夫，跳一小段。","它跑到檐下，视线跟着雨刷左右摆，脚尖跟着屋檐滴水点了两下。节拍对上了，试一个交叉步。出租车开走，它把最后一步跳完，对着橱窗谢幕。","雨刷和滴水给出两种节奏。地砖湿，脚步小，重心低。"],[24,"圣托里尼","23 秒 · 3 镜","把日落捧住","它想把落日捧在手里。","顺着墙缝里的光走到海边。坐在露台上，挪了两次屁股，夕阳终于落进两鳍之间。有条帆船开过来，它慢慢张开双鳍给船让路。","太阳的位置交给它的视角去对准，船始终沿同一方向走。"],[7,"张家界","30 秒 · 4 镜","爬到那棵松树下","要爬到那棵歪松下面。","它从溪边出发，连蹦两级。最后一级太高，先蹬空，再找到凸石，肚皮贴着石沿翻上去。它坐下回望来路，被水滴引得抬头，才发现云开了。","连续 8 秒交代翻坎的过程。最后留 4 秒一起看山。"],[25,"瑞士湖畔","21 秒 · 3 镜","漏拍的一张","这一次，它忘了拍照。","它坐下翻到雪山那张照片。正巧湖面也让风吹皱了。它举起相机，又放低，躺下看云。松开的背包顺着草坡滚了出去。","先让草弯下去，随后湖面起涟漪。背包沿坡向右滚。"],[26,"奇幻云端","24 秒 · 3 镜","把背包变成船","没想到，云也能当船划。","它趴下去够背包，跟着掉进一小片云里。云向一边歪，它把包移到正中。鳍划一下，云就拐了个弯。前方亮起一盏灯，它朝着灯划过去。","改变重心时云跟着倾斜，鳍离开后还会向前滑一点。"],[27,"星空山顶","28 秒 · 4 镜","风已经在照片里","原来，风已经在照片里了。","云碰到山坡，它踩稳地面才下来。架好相机定时自拍，刚坐好，风又把围巾糊到了脸上。它笑出了声，这次快门刚好留住那一刻。","让开头的风声重新出现。最后收住音乐，给星空几秒安静。"]]],route=[{"place":"雪山日出","title":"风从哪儿来","color":"藤黄、雪青、墨蓝","start":0,"end":24,"d":24,"shots":[{"num":1,"d":6,"from":0,"to":6,"desc":"雪面晨光，细雪向左飘。帐篷门鼓了起来，小企鹅掀开一角，探头看风把雪吹到哪儿去。"},{"num":2,"d":7,"from":6,"to":13,"desc":"它踩进雪里，追着雪粒退两步。风停了。它伸鳍试一试，举起相机。"},{"num":3,"d":6,"from":13,"to":19,"desc":"风猛地把围巾掀到眼前，快门恰好响了。它忙着把围巾从脸上拉下来。"},{"num":4,"d":5,"from":19,"to":24,"desc":"越肩看照片，只有空空的天空。山下小镇的炊烟被风吹弯了，它抬头望过去。"}],"link":"雪从左边吹过，接上左飘的面包炉炊烟。"},{"place":"欧洲小镇","title":"面包香","color":"赭石、奶黄、孔雀蓝","start":24,"end":46,"d":22,"shots":[{"num":5,"d":6,"from":0,"to":6,"desc":"顺着烟囱向下，小企鹅走到岔口。它正要往左拐，右边飘来面包的香味。喙尖跟着香气拐了个弯。"},{"num":6,"d":7,"from":6,"to":13,"desc":"透过玻璃看它踮脚贴近面包，鼻尖一痒，用双鳍捂住喙。小铃响了，窗子推开，窗台上多了一袋热面包。"},{"num":7,"d":9,"from":13,"to":22,"desc":"它抬头点一点帽檐表示感谢，抱着纸袋挪到台阶上坐下。掰开面包，几片白花飘进了热气里。"}],"link":"面包旁掠过的白花接京都河上的樱花。"},{"place":"京都樱花","title":"和影子赛跑","color":"胭脂、豆青、淡金","start":46,"end":72,"d":26,"shots":[{"num":8,"d":6,"from":0,"to":6,"desc":"高处远景，桥影映在水里。镜头沿河边慢移到花下，一片花瓣落在影子的帽檐上，它回头发现了。"},{"num":9,"d":6,"from":6,"to":12,"desc":"低机位同框拍脚和影子。企鹅伸左脚去踩影子的帽尖，帽尖却又往前溜了一截。它收回脚，偷偷换一边试。"},{"num":10,"d":9,"from":12,"to":21,"desc":"斜俯拍保持一个镜头。它蹲低假装不动，突然抢跑，拐弯横跨两块石板。影子被树荫吞没，它扑空，甩鳍找平衡。"},{"num":11,"d":5,"from":21,"to":26,"desc":"保持远景。阳光再从枝叶里漏下来，影子重新碰到脚尖。它向对手鞠躬，影子也鞠躬。风把花瓣吹回了河里。"}],"link":"顺花瓣落水的涟漪，接船靠岸时荡开的水纹。"},{"place":"威尼斯","title":"捞一把碎金","color":"孔雀绿、柿橙、藤黄","start":72,"end":98,"d":26,"shots":[{"num":12,"d":6,"from":0,"to":6,"desc":"从石阶向下看，小船靠拢，企鹅试着把一只脚探上去。船一晃，它缩了回来。"},{"num":13,"d":6,"from":6,"to":12,"desc":"系船绳绷紧，船稳住了。它展开双鳍跨过去，坐稳后才松开船沿。船尖缓缓切进一片金色倒影。"},{"num":14,"d":8,"from":12,"to":20,"desc":"侧面贴水跟船。它伸鳍捞住倒影，抬鳍时只剩几滴水。又划了一下，这回故意划得很长。"},{"num":15,"d":6,"from":20,"to":26,"desc":"桥洞从前景滑过。它回头看船尾的波纹，碎金重新连成一条长长的亮线。"}],"link":"水里的金线接晨光中的缆绳。"},{"place":"阿尔卑斯山","title":"窗那边的朋友","color":"松绿、湖蓝、樱桃红","start":98,"end":120,"d":22,"shots":[{"num":16,"d":6,"from":0,"to":6,"desc":"亮线接缆绳。候车台上，企鹅跟着车厢挪两步，等门打开才小跳进去，扭头确认背包没被门夹住。"},{"num":17,"d":8,"from":6,"to":14,"desc":"从车里看出去，松树擦过窗边，山谷从下方展开。它从座位上撑起身，玻璃上浮出一张熟悉的脸。"},{"num":18,"d":8,"from":14,"to":22,"desc":"它挥鳍，倒影也挥。它突然歪头，倒影又学它。车厢驶出阴影，倒影淡去。它朝倒影消失的地方轻轻挥了最后一下。"}],"link":"车窗里的山脊接沙丘轮廓。先听到风里细沙的声音。"},{"place":"撒哈拉","title":"借风滑下去","color":"沙金、土红、靛紫","start":120,"end":144,"d":24,"shots":[{"num":19,"d":5,"from":0,"to":5,"desc":"沙丘背面，帽子慢慢冒出脊线。它用双鳍撑上坡顶，探头看坡有多长，拨下一撮沙子，看它滑下去。"},{"num":20,"d":5,"from":5,"to":10,"desc":"它侧着身试迈一步，脚陷进沙里。索性一屁股坐下，往前挪一点，又挪一点，终于滑动了。"},{"num":21,"d":9,"from":10,"to":19,"desc":"侧面远景跟到底。双鳍当船桨，先直滑，再用一边的鳍轻轻点地，转出一条细沙弧线。"},{"num":22,"d":5,"from":19,"to":24,"desc":"坡底一小堆沙里冒出一顶帽子。它抖掉帽檐上的沙，回头看看自己的滑痕，笑了。"}],"link":"最后一粒沙从帽檐落下，下一滴水敲上帽顶。"},{"place":"热带雨林","title":"谁敲了三下","color":"孔雀青、藤黄、湿墨","start":144,"end":167,"d":23,"shots":[{"num":23,"d":6,"from":0,"to":6,"desc":"一滴雨正好敲在帽顶。企鹅往两片芭蕉叶下面挤，刚藏好，叶面就接连响了两下。"},{"num":24,"d":9,"from":6,"to":15,"desc":"它用鳍背回敲第三声，歪头等一等。再试一个新节奏，雨忽然密了，整片树林接上来。"},{"num":25,"d":8,"from":15,"to":23,"desc":"密密的鼓点里混进持续的水声。它拨开叶子去找，从树根上探出头。镜头越过它肩膀，瀑布在雨幕里铺开。"}],"link":"瀑布下的白沫填满画面，再退成脚边的一条浪。"},{"place":"马尔代夫","title":"慢半步的浪","color":"瓷白、碧蓝、浅珊瑚","start":167,"end":189,"d":22,"shots":[{"num":26,"d":6,"from":0,"to":6,"desc":"从沙滩看向海。小企鹅的相机已收在背包里。它靠近潮线。小脚刚碰到水又缩回来，它拿脚尖在干沙上划了一条线。"},{"num":27,"d":7,"from":6,"to":13,"desc":"它盯着浪尖退着走。浪没够着线，它得意地往前挪半步。第二朵浪刚好漫过线。"},{"num":28,"d":9,"from":13,"to":22,"desc":"它急着收起两只脚，一屁股坐进浅滩。浪又退了。下一朵浪把两只脚托起来，它笑着向岸上甩掉水珠。"}],"link":"浅水里的一道绿光渐渐拉长，变成冰湖中的极光。"},{"place":"冰岛","title":"跟极光转个圈","color":"靛蓝、石绿、月白","start":189,"end":215,"d":26,"shots":[{"num":29,"d":6,"from":0,"to":6,"desc":"先看冰湖。企鹅走到雪岸，蹲下准备拍倒影。绿光从取景框一侧游了出去，它放低相机，抬头找。"},{"num":30,"d":6,"from":6,"to":12,"desc":"镜头缓缓仰起，光带铺满天空。它先用鳍比划一遍那道弧线，再沿着弧线踩出几个小脚印，试试脚下的雪。"},{"num":31,"d":8,"from":12,"to":20,"desc":"全身中远景。小企鹅照着光带摆鳍，突然蹬地转半圈。落地蹲得太低，单脚找平衡，自己先笑了。"},{"num":32,"d":6,"from":20,"to":26,"desc":"背影留在画面一角。它回头看刚才踩出的弧形脚印，再看头顶同样弯弯的极光。"}],"link":"雪上的弧线接峡谷里蜿蜒的河道。"},{"place":"美国大峡谷","title":"迟到的回声","color":"铁红、沙金、群青","start":215,"end":237,"d":22,"shots":[{"num":33,"d":6,"from":0,"to":6,"desc":"木栏外，一只鹰滑过河湾。小企鹅扶正被吹歪的帽子，两鳍碰在一起，远处传来很轻的一声。"},{"num":34,"d":9,"from":6,"to":15,"desc":"它四下找，没看见谁在鼓掌。迟疑地又拍一下，歪头等一等。山那头果然也回了一下。"},{"num":35,"d":7,"from":15,"to":22,"desc":"它踮脚用力连拍三下。回声比它想的响多了，它往后一仰，捂住耳朵，自己先笑了起来。"}],"link":"三下回声渐远，檐下的雨点接过同一个节奏。"},{"place":"纽约","title":"雨里的小合奏","color":"黛蓝、灯黄、铜绿","start":237,"end":260,"d":23,"shots":[{"num":36,"d":6,"from":0,"to":6,"desc":"下雨了，企鹅钻到咖啡店檐下，把帽子上的雨水抖掉。等红灯的出租车的雨刷来回摆，它的头也左右摆起来。"},{"num":37,"d":9,"from":6,"to":15,"desc":"从店里隔窗看，脚尖跟着雨刷点两下，又跟屋檐滴水补一下。试错一次，终于跟上了。"},{"num":38,"d":8,"from":15,"to":23,"desc":"固定全身景。它放开胆子侧滑、交叉步、转身收脚。车开走，节拍停了。它还是认真地把最后一步跳完，朝橱窗里的自己谢幕。"}],"link":"雨刷擦过车窗，水迹里一条橙色反光接到巷口的夕照。"},{"place":"圣托里尼","title":"把日落捧住","color":"石青、白垩、橙粉","start":260,"end":283,"d":23,"shots":[{"num":39,"d":7,"from":0,"to":7,"desc":"企鹅穿过窄巷，追着两堵白墙之间的一小块橙光。巷子到头，海面一下子亮起来。它坐上露台石凳。"},{"num":40,"d":8,"from":7,"to":15,"desc":"它抬鳍试着框住太阳。差了一点，屁股往旁边挪了两次，夕阳终于落在双鳍之间。"},{"num":41,"d":8,"from":15,"to":23,"desc":"从背后贴近。一艘帆船从缝里经过，它张开双鳍给船让路。目光送船走远，帆尖慢慢消失在薄雾里。"}],"link":"白帆隐入雾中，溪水声先到。次日清晨才见山脚。"},{"place":"张家界","title":"爬到那棵松树下","color":"花青、石绿、浅赭","start":283,"end":313,"d":30,"shots":[{"num":42,"d":9,"from":0,"to":9,"desc":"从溪边抬头，石阶尽头有一棵歪松。它一指树顶，连蹦两级。镜头从背后跟到侧面，过了弯它越走越慢，停在最后一道高坎前。"},{"num":43,"d":8,"from":9,"to":17,"desc":"侧面全身连续跟完。它扒上石沿，脚蹬空。低头找到小凸石，试探、踩实、撑起，肚皮一滑，整只趴上去。喘两口气才坐起回头。"},{"num":44,"d":7,"from":17,"to":24,"desc":"接回头看。它靠着松树掀起帽檐，找到了山脚那条溪，得意地晃晃脚。听见滴答声，顺着视线贴近。鳍伸过来，水滴却落在喙尖。它一眨眼，风把水滴吹走了。"},{"num":45,"d":6,"from":24,"to":30,"desc":"跟它起身走到栏杆旁。镜头越过肩膀，云缝里露出峰林和远河。它缓缓放低相机，最后四秒陪它看山。"}],"link":"它先放下相机。顺着它的目光沿远河滑出，再从湖面倒影找到岸上的它。"},{"place":"瑞士湖畔","title":"漏拍的一张","color":"松石、草绿、熟赭","start":313,"end":334,"d":21,"shots":[{"num":46,"d":6,"from":0,"to":6,"desc":"企鹅沿湖岸找刚才那种会动的云影。它看中一小片草坡，放下背包，坐下来翻看一路拍过的照片。"},{"num":47,"d":8,"from":6,"to":14,"desc":"鳍尖翻到雪山那张空白天空。它抬头，风刚好把湖面吹皱。它习惯性举起相机，这回却没按下去。"},{"num":48,"d":7,"from":14,"to":21,"desc":"它把相机挨在背包上，往草地上一躺。草尖摇了摇，背包慢慢滚出画面。相机被颈带拉住。它听见响声，睁开一只眼。"}],"link":"背包沿草坡往右滚，下一镜沿同一方向追上它。草坡顺势变成云边。"},{"place":"奇幻云端","title":"把背包变成船","color":"藕紫、杏黄、天青","start":334,"end":358,"d":24,"shots":[{"num":49,"d":6,"from":0,"to":6,"desc":"顺着它的视线看，一小片低云刚好接住背包。企鹅趴下去够，抱住包的那一刻，托着它的云也离地了。"},{"num":50,"d":10,"from":6,"to":16,"desc":"云一边高一边低，它抱着包左右挪，把包放到正中间，终于坐稳。试着划一下，云居然跟着转了弯。"},{"num":51,"d":8,"from":16,"to":24,"desc":"它用两鳍轮流划，穿过浮岛。前方山顶亮起一盏灯。它用一侧的鳍当舵，拐向那片暖光，把背包背好。"}],"link":"同一盏山灯逐渐变大，云沿山坡落下。保持人物的视线方向。"},{"place":"星空山顶","title":"风已经在照片里","color":"深黛、灯橙、银白","start":358,"end":386,"d":28,"shots":[{"num":52,"d":6,"from":0,"to":6,"desc":"云贴住草坡。企鹅一只脚试了试地面，背着包蹦下来。它望着风中摇晃的小灯，摸了摸胸前的相机。"},{"num":53,"d":7,"from":6,"to":13,"desc":"它把相机架在石头上，瞄准毯子。按下定时器，蹦回原位，努力坐得端端正正。"},{"num":54,"d":7,"from":13,"to":20,"desc":"风把围巾又吹到了脸上。快门恰好在它笑出声时响起。它跑回来查看，这回画面里多了被风举起的红围巾。"},{"num":55,"d":8,"from":20,"to":28,"desc":"从这张照片抬起，回到山谷。它挨着背包坐下看星星。围巾轻轻飘着，留足时间让余音消失。"}],"link":"让风声和最后一笔音乐自然收住，画面停留到围巾落下。"}];
+const names=["00_小企鹅旅行家_笔墨与神态.png", "01_张家界_云开见山.png", "02_张家界_松针上的雨滴.png", "03_威尼斯_捞一把碎金.png", "04_小企鹅旅行家_撒欢六个关键姿势.png", "05_冰岛_追着极光跳起来.png", "06_京都_和影子赛跑.png", "07_张家界_从山脚望上去.png", "08_张家界_一口气蹦上几级.png", "09_张家界_这一级好高.png", "10_张家界_肚皮先到了.png", "11_张家界_原来爬了这么高.png", "12_张家界_找到了落脚点.png", "各站分镜/01_雪山日出_风从哪儿来.png", "各站分镜/02_欧洲小镇_面包香.png", "各站分镜/03_京都樱花_和影子赛跑.png", "各站分镜/04_威尼斯_捞一把碎金.png", "各站分镜/05_阿尔卑斯山_窗那边的朋友.png", "各站分镜/06_撒哈拉_借风滑下去.png", "各站分镜/07_热带雨林_谁敲了三下.png", "各站分镜/08_马尔代夫_慢半步的浪.png", "各站分镜/09_冰岛_跟极光转个圈.png", "各站分镜/10_美国大峡谷_迟到的回声.png", "各站分镜/11_纽约_雨里的小合奏.png", "各站分镜/12_圣托里尼_把日落捧住.png", "各站分镜/14_瑞士湖畔_漏拍的一张.png", "各站分镜/15_奇幻云端_把背包变成船.png", "各站分镜/16_星空山顶_风已经在照片里.png"];
+const $=id=>document.getElementById(id),pad=n=>('0'+n).slice(-2);
+let mode=0,ix=0;
+function set(id,val){$(id).textContent=val}
+function draw(n){
+ const rows=chapters[mode];if(n<0||n>=rows.length)return;
+ ix=n;const [id,shot,t,title,lead,body,note]=rows[n];
+ for(const k of ['hero','full']){$(k).src=imgs[id];$(k).alt=title}
+ $('big').classList.remove('loupe');
+ set('bigTitle',pad(n+1)+'　'+title);
+ set('label',shot+'　/　'+t);set('page',pad(n+1)+' / '+pad(rows.length));
+ set('title',title);set('lead',lead);set('copy',body);set('note',note);set('sub',mode===2?'表演':mode?'设计':'镜头');
+ const mountain=mode===2&&n===12;
+ for(const x of ['hero','full'])$(x).hidden=mountain;
+ for(const x of ['grid1','grid2'])$(x).hidden=!mountain;
+ $('save').href=imgs[id];$('save').download=names[id].split('/').pop();$('save').hidden=mountain;$('extra').hidden=!mountain;
+ for(const k of ['prev','back'])$(k).disabled=n===0;
+ for(const k of ['next','forward'])$(k).disabled=n===rows.length-1;
+ [...$('strip').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ix));
+}
+function chapter(m,n=0){
+ mode=m;const rows=chapters[mode];
+ set('kicker',m?'水墨彩绘　/　五张设定':'张家界　/　四镜 · 30 秒');set('headline',m?'同一只企鹅，四季风景':'爬到那棵松树下');
+ set('after',m?'让它像小孩子一样玩。先想一想，突然就行动，偶尔没站稳，自己倒先笑了。':'第二镜连续拍 8 秒。蹬空、找到落脚点、翻上去是同一个动作。画稿用于布置动作，动画中沿着同一处石沿连续攀爬。');
+ if(m===2){set('kicker','十六站　/　全片 6 分 26 秒');set('headline','跟着小企鹅去旅行');set('after','从左到右，先看上排，再看下排。四格记录表演过程，具体切镜见下方逐镜表。')};
+ $('tour').setAttribute('aria-pressed',m===2);
+ $('mount').setAttribute('aria-pressed',m===0);$('design').setAttribute('aria-pressed',m===1);
+ const strip=$('strip');strip.replaceChildren();strip.style.setProperty('--n',Math.min(8,rows.length));
+ rows.forEach(([id,shot,t,title],i)=>{
+  const button=document.createElement('button');button.className='thumb';button.title=title;
+  const thumb=new Image();thumb.src=imgs[id];thumb.alt='';const cap=document.createElement('span');cap.textContent=pad(i+1)+' '+(m===2?shot:title);
+  button.append(thumb,cap);button.onclick=()=>draw(i);strip.append(button)
+ });draw(n);
+}
+$('tour').onclick=()=>chapter(2); $('extra').onclick=()=>chapter(0); $('mount').onclick=()=>chapter(0);$('design').onclick=()=>chapter(1);
+$('prev').onclick=$('back').onclick=()=>draw(ix-1);$('next').onclick=$('forward').onclick=()=>draw(ix+1);
+$('zoom').onclick=()=>{$('big').classList.remove('loupe');$('light').showModal()};
+$('close').onclick=()=>$('light').close();
+$('full').onclick=()=>{let el=$('big');if(el.classList.toggle('loupe')){el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;el.scrollTop=(el.scrollHeight-el.clientHeight)/2}};
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){draw(ix+(e.key==='ArrowRight'?1:-1));e.preventDefault()}});
+for(const k of ['hero','full']){let start;$(k).addEventListener('touchstart',e=>start=e.touches[0].clientX,{passive:true});$(k).addEventListener('touchend',e=>{if(k==='full'&&$('big').classList.contains('loupe'))return;let d=e.changedTouches[0].clientX-start;if(Math.abs(d)>65)draw(ix+(d>0?-1:1))},{passive:true})}
+$('list').innerHTML=route.map(({place,title,color,d,shots,link},i)=>'<details id="station'+(i+1)+'"><summary><em>'+pad(i+1)+'</em><b>'+place+'</b><span>'+title+'</span><span class="sw">'+color+'</span><span class="duration">'+d+' 秒</span></summary><div class="shots">'+shots.map(s=>'<div class="shot"><span>镜 '+pad(s.num)+'　'+s.from+'～'+s.to+' 秒</span><p>'+s.desc+'</p></div>').join('')+'<p class="next">'+(i===15?'收尾':'转场')+'　'+link+'</p><button class="viewStation" data-id="'+i+'">↑ 看这站的分镜画面</button></div></details>').join('');
+const starts = [0,24,46,72,98,120,144,167,189,215,237,260,283,313,334,358];
+document.querySelectorAll('.viewStation').forEach((b,i)=>{
+ const a=document.createElement('a');
+ a.href=document.querySelector('#films a').href+'#t='+starts[i];
+ a.className='playStation';
+ a.textContent='▶ 从这站开始看';
+ b.before(a);
+});
+document.querySelectorAll('.viewStation').forEach(b=>b.onclick=()=>{chapter(2,+b.dataset.id);scrollTo(0,0)});
+const groups=Array.from(document.querySelectorAll('details'));
+function update(){set('expand',groups.every(d=>d.open)?'全部收起':'全部展开')}
+groups.forEach(d=>d.ontoggle=update);
+$('expand').onclick=()=>{const opened=!groups.every(d=>d.open);groups.forEach(d=>d.open=opened);update()};
+const imgs=names;
+for(const id of ['grid1','grid2'])for(const i of [7,9,11,1]){const img=new Image();img.src=imgs[i];img.alt=names[i];$(id).append(img)}
+$('grid2').onclick=$('full').onclick;
+chapter(location.hash==='#climb'?0:location.hash==='#art'?1:2);
+
+</script></body></html>
