@@ -1,6 +1,6 @@
 ﻿类型,项目相对路径,用途,规格,字节,SHA-256
-成片,ink_pilot/out/小企鹅的环球旅行日记_张家界样片.mp4,第 13 站独立样片,1920 × 1080，24 fps，30 秒,44260861,ff625a48688fd58cc94da2ef4d8bb5a1cefd2640b15ef2e1222bc1a42c9a5c58
-成片,ink_pilot/out/小企鹅的环球旅行日记_风在哪里.mp4,16 站整片,1920 × 1080，24 fps，386 秒,350439446,9d86d152d396c4063e0108f9f3639cbbc2924e2dd532be790615865c10e36a34
+成片,ink_pilot/out/小企鹅的环球旅行日记_张家界样片.mp4,第 13 站独立样片,1920 × 1080，24 fps，30 秒,43600703,e09ee89e9251ef3c3bcea4a815d6b29843264bf5b8bcba45830e42875fe46c3b
+成片,ink_pilot/out/小企鹅的环球旅行日记_风在哪里.mp4,16 站整片,1920 × 1080，24 fps，386 秒,350188167,00812e65b21cd3d313e98d69b5c465aa5d4b0547d45e5d926c6f816ae76df88f
 动画图层或材质,ink_pilot/art/aegean.png,12 圣托里尼露台与爱琴海,1672 × 941,2733326,ac45ce26c55d2b1884b709eec30225ca808b892b42cc5d110304cfe4e1374618
 动画图层或材质,ink_pilot/art/alley.png,12 蓝门小巷,1672 × 941,3168995,639953719700c1145b6dd164ae636102be7c5266864146248af48b3fad0e5cca
 动画图层或材质,ink_pilot/art/alps.png,05 阿尔卑斯山与湖谷,1672 × 941,3541665,da47195f3904d028f9554500dd8b331818af5d2b144e6061086d89126ec415da
@@ -18,13 +18,13 @@
 动画图层或材质,ink_pilot/art/iceland.png,09 冰湖与雪岸,1672 × 941,2578220,360ee5f51c44e290d59ed3510a422e2a5e1355307188e84886216218085a7ab6
 动画图层或材质,ink_pilot/art/isle.png,15 浮岛,1536 × 1024,1575817,bbccd90a0a206f97cc4701cc64a2ad848d87644751774df52170d77fb88fa296
 动画图层或材质,ink_pilot/art/jungle.png,07 瀑布及水潭,1672 × 941,3503044,c30328176ef9721c08ad2997163b5cb336fdf203d5d1426d0b91d33a2ccd5365
-动画图层或材质,ink_pilot/art/kit.png,全片背包和相机的正侧视图,1312 × 1199,1858663,4fbd34df97e0d6826c6356116b0f7d66b86df151093519013d57ab6c114d11c3
+动画图层或材质,ink_pilot/art/kit.png,相机与背包的前期道具设计，成片细节见角色原画,1312 × 1199,1858663,4fbd34df97e0d6826c6356116b0f7d66b86df151093519013d57ab6c114d11c3
 动画图层或材质,ink_pilot/art/lagoon.png,04 威尼斯运河,1672 × 941,3207639,2bfd9d937e1ebe632564b23013bdb4ad176344d1d5f6daa5aa000310086e7ef7
 动画图层或材质,ink_pilot/art/lake.png,14 湖畔坡地,1672 × 941,3048680,35e2851563178d45be5b8d367b6fdcf6e711dd83d8adbe741472bdcefdee94e0
 动画图层或材质,ink_pilot/art/lamp.png,16 铜灯,1086 × 1448,1550974,b34da51349334cadddc6cddf4479e97cdcb00f48e08687036bc93eccb89641fe
 动画图层或材质,ink_pilot/art/leaf.png,07 芭蕉叶,1774 × 887,1640491,c56cddf7449994acf3cba83379546b53287041084841c45c8c1f443f6d87ba99
 动画图层或材质,ink_pilot/art/lookback.png,13 回望山谷,1672 × 941,3595493,7b709bbd72fa658deadf4847d1178d48dd5046502abe25f23fa1391e5e2d62f9
-动画图层或材质,ink_pilot/art/materials.png,全片角色墨色、纸纹和布料色块,1254 × 1254,3130195,0c2b71d4fc68353c2b55a5de70f972f9b5d04d7ebcac371f2048037dcfbfc7e8
+动画图层或材质,ink_pilot/art/materials.png,水墨、纸纹和布料色块,1254 × 1254,3130195,0c2b71d4fc68353c2b55a5de70f972f9b5d04d7ebcac371f2048037dcfbfc7e8
 动画图层或材质,ink_pilot/art/mist.png,13 山雾与远景,1672 × 941,3005207,78084a3d8df68048116cd981d196943bce65b86549598a86309d9fd721321b5e
 动画图层或材质,ink_pilot/art/ocean.png,08 沙滩与海面,1672 × 941,2564616,4d12de3d22ddd1b02197decaa107f8f2a911f1568053dd268cf8ed3e90d3f62f
 动画图层或材质,ink_pilot/art/pier.png,04 码头,1672 × 941,1727378,724a77ce7934486a1eb06fc4f4a9e7aedcc28f5f6d3e7adfc849010ede1500d6
@@ -38,6 +38,14 @@
 动画图层或材质,ink_pilot/art/tram.png,05 缆车车身,1672 × 941,2188775,2a532429d5a7355cb70fc22ca233583cf8ce4231921618462906c1ef7720a0e3
 动画图层或材质,ink_pilot/art/valley.png,13 山脚与登山路,1672 × 941,3571525,6f58ac8d0aba285871421dc3a91a050577c5299d0740e0bd9baec37f2474ce29
 动画图层或材质,ink_pilot/art/village.png,02 小镇街道,1672 × 941,3403699,e0df7e9da5eda216b638923783bedb19352f0872638172f719e39419fabde143
+角色原画,ink_pilot/art/penguin_views.png,正面、侧面与背面，统一脸型、探险帽和随身装备,1344 × 756,1343485,5df7bb6320fff3b7d748c480c45915e42cd0dbbbc1dd3f281f5f69cd0fedb562
+角色原画,ink_pilot/art/penguin_faces.png,六种表情，眼神、嘴形和腮红,1344 × 756,1395737,9ce46468a960fe97a8f4a4f6819e9e5043799b8875ea22b15fd172d200761a48
+角色原画,ink_pilot/art/penguin_step.png,迈步挥手，肩根和翅尖的方向,1344 × 756,1099443,e1f0ea474a47be3f57df1661f1a67c880cb8d892f9c92cd94808b6f353b9db40
+角色原画,ink_pilot/art/penguin_photo.png,双翅托住相机，背包、卷毯和羽毛细节,1344 × 756,1065797,061a8be861cee721e258546ffb50cc314c028fb473215146387b584d1c31849a
+角色原画,ink_pilot/art/penguin_seat.png,四种坐姿，脚掌和休息时的重心,1344 × 756,1177482,a7b28a67610b522677c057a71fe261f91ad00445639b2a3e5d860d8f82e99af4
+角色原画,ink_pilot/art/penguin_slide.png,翻上石坎，肩背前移、胸腹贴地,1344 × 756,1100371,013150bce456ec387e257fddfc646505ed22a8eed6b911ec0ca8c8778ccf247e
+角色原画,ink_pilot/art/penguin_run.png,跑步腾空，双翼平衡和蹬地脚掌,1344 × 756,1052560,e09a8a651b4d665aac50e25ed5dba07132f987e5001dff0a2ee11554765838ea
+角色原画,ink_pilot/art/penguin_leap.png,跳跃时双翅上扬和脚掌朝向,1344 × 756,1010422,f1589a05f85862d57b965907379a8d08c307322b7801a7a963d9fe0bc0ba4e68
 环境与拟音,ink_pilot/sound/avenue.flac,出租车雨刷和街道环境声,48 kHz，16 位双声道，23 秒,1452504,5b9836b0937ce9dab8fe900e669a62866243f366e8a0bbce20a78b60af2c3b63
 环境与拟音,ink_pilot/sound/breeze.flac,不同强度的风,48 kHz，16 位双声道，34 秒,1322750,255484b7219b60d6fcaf3ad9c9d6f80f4b113944b68f5a3a77ba7bf9405c5255
 环境与拟音,ink_pilot/sound/canal.flac,木船浮动和水声,48 kHz，16 位双声道，28 秒,1618251,50c9e178606079d5eb4f1296af163c728de320c3650208b2be80f9d7ef64a832

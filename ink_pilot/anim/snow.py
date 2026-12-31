@@ -1,4 +1,4 @@
-"""01. Blowing a photograph. A canvas flap, delayed tracks, a scarf and the empty sky."""
+"""01. Blowing a photograph. A canvas flap, delayed tracks, a scarf and a wind-blown sunrise."""
 from memory import *
 
 def camp(c,t):
@@ -55,15 +55,25 @@ def trial(c,t):
     if t<8.07:stride(p,u,6,(480,763),(1102,813),32,.93,airtime=6)
     else:stride(p,back,2,(1102,813),(947,807),19,.57)
     p.tilt+=tilt;p.lean+=lean
-    if t>=7.5:
-        r=smooth(7.5,7.95,t)
-        p.wing=(mix(p.wing[0],arm,r),mix(p.wing[1],53+32*cos(t*3)-63*pulse(t,8,.46),r))
+    if t>=7.25:
+        r=sweep(t,7.25,7.99,.35)
+        # The outside foot brakes first. Spread the arms for balance in
+        # one arc without adding the last running backswing to the gust.
+        front=beat(t,7.25,104,7.47,79,7.86,12,8.05,-16,8.46,8)
+        front=mix(front,arm,smooth(8.06,8.46,t))
+        p.wing=(mix(p.wing[0],front,r),mix(p.wing[1],53+32*cos(t*3)-63*pulse(t,8,.46),r))
     p.blink=max(blink(t,6.22,9.06,9.4,11.16,12.41),ramp(t,7.69,7.91,8.34,8.59))
     p.open=sm;p.mood=.22+.71*ramp(t,8.75,9,10.2,10.69)
     p.scarfwind=beat(t,6,.89,7.83,1,8.52,.92,9.41,.06,10.23,.09,11.49,.58,13,.81)
     p.scarflift+=25*pulse(t,7.94,.54)
     p.eye_y=si(tilt*4);p.eye_x=sin(3*t)
-    raise_cam(p,smooth(12.02,12.91,t))
+    # His gaze leads, followed by the shoulders, then the actual lens.
+    pivot=smooth(11.51,12.89,t)
+    p.look=mix(p.look,41,smooth(11.53,12.61,t))
+    p.yaw=mix(p.yaw,43,pivot)
+    p.open=mix(p.open,.79,pivot)
+    p.tilt=mix(p.tilt,-3,pivot)
+    photograph(p,t,11.33,11.96,12.02,12.87,14.68,15.27,15.31,15.65)
     p.hat+=8*pulse(t,8.19,.33)
     return p
 def alarm(t):
@@ -76,13 +86,42 @@ def alarm(t):
     p.blink=max(blink(t,13.52,17.68,18.29,18.54),ramp(t,14.37,14.53,16.67,17.02))
     p.mood=beat(t,13,-.06,14.12,-.6,14.5,1,15.1,-.52,16.74,-.61,17.35,.89,18.95,.41)
     p.wing=(beat(t,13,-18,14.51,-14,15,19,15.43,28,16,-64,16.54,-45,17.15,64,17.53,98,18.61,45),beat(t,13,39,14.64,-36,15.11,45,16.3,-38,17.28,73,18.84,67))
-    raise_cam(p,1-smooth(14.77,15.45,t))
+    p.yaw=mix(p.yaw,44,smooth(15.58,14.6,t))
+    p.look=mix(p.look,43,smooth(15.43,14.6,t))
     p.camangle+=14*sin(13*t)*ramp(t,14.41,14.9,15.68,16.4)
+    photograph(p,t,11.33,11.96,12.02,12.87,14.68,15.22,15.25,15.66)
     p.camlift+=32*smooth(18,18.58,t)
-    if t>15.38:reach(p,0,p.upper((-9,3+122*smooth(16.53,17.17,t))),ramp(t,15.44,15.95,17.08,17.47))
+    if t>15.55:reach(p,0,p.upper((-9,3+122*smooth(16.53,17.17,t))),ramp(t,15.56,16.14,17.01,17.68))
     reach(p,1,(82,-29),smooth(18,18.6,t))
     scarf_over(p,beat(t,14.12,0,14.36,.3,14.61,1,15.42,.93,15.95,.98,16.6,.93,17.26,0),1-smooth(16.32,16.81,t))
     return p
+
+SHUTTER=351/24
+def looking(c,t):
+    # Camera axis follows the peak. A gust lifts the sightline on release.
+    cam=track(t,[(13,1.129,888,447),(13.72,1.202,929,419),
+                 (14.24,1.233,975,420),(SHUTTER,1.325,1014,357)])
+    with space(c):
+        plate(c,'snow',cam)
+        atmosphere(c,t)
+
+@lru_cache(1)
+def first_photo():
+    s,c=canvas(1920,1080)
+    c.scale(1920/1672,1080/941)
+    looking(c,SHUTTER)
+    return view_sample(c,.82,(.652,.427))
+
+def finder(c,t):
+    looking(c,t)
+    pic=view_sample(c,.82,(.652,.427)) if t<SHUTTER else first_photo()
+    # Over his left shoulder. Do not add a second pair of hands.
+    p=on(t,31,1524,2.03,144,148,lean=6,tilt=2-7*smooth(14.2,14.64,t),camera_on=False)
+    draw(c,p)
+    j=smooth(14.22,SHUTTER,t)
+    memory(c,978+13*sin(t*3),604+13*sin(t*4)-122*j,797+16*j,
+           1.6*sin(t*5)-7*j,pic,focus=smooth(13,13.81,t))
+    screen(c,0xfffaf0,pulse(t,SHUTTER,.076))
 
 def sky(c,t):
     u=smooth(20.87,22.58,t)
@@ -92,12 +131,13 @@ def sky(c,t):
     p=on(t,531,1080,1.61,140,148,lean=4,tilt=8-16*u,bag=True,camera_on=False)
     p.x-=92*u;p.y-=44*u
     draw(c,p)
-    memory(c,1100-83*u,513+9*sin(3*t)+655*u,542-141*u,5*sin(3*t)*smooth(21.3,19,t)+22*u)
+    memory(c,1100-83*u,513+9*sin(3*t)+655*u,542-141*u,5*sin(3*t)*smooth(21.3,19,t)+22*u,first_photo())
     powder(c,t,t*1.36,n=36,seed=12)
     for i in range(3):mist(c,2100-(t-22.8)*(720+92*i),428+112*i,1162,328,t,i+6,.55*smooth(22.8,24,t),3,0)
 def shot(c,t):
     if t<6:return camp(c,t)
     if t>=19:return sky(c,t)
+    if 13<=t<=SHUTTER:return finder(c,t)
     if t<13:
         p=trial(c,t)
         cam=track(t,[(6,1.17,764,531),(7.61,1.21,945,542),(8.58,1.27,994,554),(9.97,1.326,976,560),(11.08,1.42,1001,577),(13,1.536,1035,601)])
@@ -122,4 +162,4 @@ def shot(c,t):
         u,v=p.world(f[:2])
         if yy-v<17:blot(c,u,yy+3,49,7,0xfff9ef,.6)
     powder(c,t,1.22*t+3*smooth(7.5,8.8,t)+7*smooth(14,15.65,t),n=47,seed=6)
-    screen(c,0xfffafa,.77*pulse(t,14.64,.075))
+    screen(c,0xfffafa,pulse(t,SHUTTER,.076))

@@ -82,9 +82,8 @@ def shader(a,b,colors,loc=None):
 def radial(a,r,colors,loc=None):
     return sk.GradientShader.MakeRadial(a,r,colors,loc)
 def ink(col,amt=1,w=0,rough=0):
-    q=sk.Paint(AntiAlias=True)
-    if isinstance(col,int):q.setColor(alpha(col,amt))
-    else:q.setShader(col);q.setAlphaf(clip(amt))
+    if isinstance(col,int):q=sk.Paint(AntiAlias=True,Color=alpha(col,amt))
+    else:q=sk.Paint(AntiAlias=True,Shader=col,Alphaf=clip(amt))
     if w>0:
         q.setStyle(sk.Paint.kStroke_Style)
         q.setStrokeWidth(w)

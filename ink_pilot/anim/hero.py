@@ -1,5 +1,6 @@
 """Projected, articulated ink penguin. All face poses, feather shapes, flippers and cloth are drawn for each exposure."""
-from paint import *
+from portrait import *
+from feathers import *
 from dataclasses import dataclass,field
 @dataclass
 class Pose:
@@ -43,289 +44,285 @@ class Pose:
     body_x:float=1
     contact:float=0
     shotlift:float=0
+    shutter:float=0
+    shoulder_delta:tuple=((0.,0.),(0.,0.))
     shownear:bool=False
     nearleft:bool=True
     botharms:bool=False
+    far_under:bool=False
     flip:int=1
     bag:bool=True
     camera_on:bool=True
     tail_len:float=1
     wink:float=0
     timer:float=0
+    motion:float=0
+    air:float=0
+    reachweight:tuple=(0.,0.)
+    shoulderroll:float=0
+    finbend:tuple=(0.,0.)
+    grip:float=0
+    bearing:tuple=(0.,0.)
+    floor:object=None
+    step:object=None
+    plants:tuple=(True,True)
     after_body:object=None
     sleeve:object=None
     camlocal:object=None
     @property
     def neck(self):
-        return turn((0,-121*self.sy),self.lean)
+        return lerp(turn((0,-146*self.sy),self.lean),(227,-42+.14*self.head_dy),self.contact)
     @property
     def head(self):
-        h=turn((0,-126),self.lean*.43+self.tilt*.36)
-        return add(self.neck,(h[0]+self.head_dx,h[1]+self.head_dy))
+        h=turn((0,-134),self.lean*.44+self.pitch*.36)
+        up=add(self.neck,(h[0]+self.head_dx,h[1]+self.head_dy))
+        return lerp(up,(276+.26*(self.head_dx-59),-151+.52*self.head_dy),self.contact)
+    @property
+    def pitch(self):return self.tilt+faceline(self.look)
     def world(self,q):
         return self.x+self.flip*self.size*q[0], self.y+self.size*q[1]
-    def upper(self,q):return add(self.head,turn(q,self.tilt))
+    def upper(self,q):return add(self.head,turn(q,self.pitch))
     def beak(self):return self.world(self.upper(beakpos(self.look,self.open)))
     def shoulder(self,n):
         r=-1 if n==0 else 1
-        return turn((self.body_x*(r*110*co(self.yaw)-16*si(self.yaw)),(-94-r*9*si(self.yaw))*self.sy),self.lean)
-def draw_goggle(c,off):
-    if abs(off)>=103:return
-    u=si(off);v=co(off)
-    x=u*155;y=-148+25*v
-    with space(c,x,y,-u*18,max(.21,.25+.75*v)*(1-smooth(90,104,abs(off))*.96),1):
-        lens=ell(0,-6,47,33)
-        base=closed((-49,-9),(-47,17,-30,32,0,32),(30,34,51,19,48,-9),(46,-40,-42,-38,-49,-9))
-        fill(c,base,wash('hide',.45),1);edge(c,base,4.6,0x41251d)
-        fill(c,lens,0xdfb789);edge(c,lens,2.8)
-        face=closed((-39,-8),(-37,-46,38,-44,39,-7),(42,26,-38,27,-39,-8))
-        fill(c,face,shader((0,-37),(0,16),[0xff293344,0xff38475d,0xff526685]));edge(c,face,2.2,0x291f21)
-        brush(c,[(-35,-11),(-23,-21),(-13,-24),(-1,-25)],6,0xffeed6,.94)
-        brush(c,[(-38,-1),(-28,7),(-24,9),(-5,12)],2.8,0x98abc2,.72)
-        fill(c,ell(-22,-16,4.5,3),0xfff5e6,.99)
-        brush(c,[(20,27),(36,18),(39,18),(47,7)],4,0xffddab,.65)
-def helmet(c,p):
-    a=p.look
-    with space(c,0,-p.lift,p.hat):
-        crown=closed((-182,-66),(-180,-146,-119,-226,-5,-225),(98,-227,172,-156,183,-68),(139,-103, -119,-113,-182,-66))
-        fill(c,crown,wash('ochre',.64))
-        with mask(c,crown):
-            fill(c,crown,shader((-170,-185),(155,-152),[0x53451614,0x00e3b281,0x3dffeed4],[0,.4,1]))
-            blot(c,64,-195,130,71,0xffedcd,.48)
-            brush(c,[(-150,-158),(-90,-225),(-3,-218),(43,-215)],5.8,0xfff5df,.80)
-            brush(c,[(-177,-84),(-139,-222),(-54,-224),(7,-222)],4,0x865137,.42)
-            brush(c,[(23,-224),(62,-197),(66,-166),(78,-117)],2.2,0xa06331,.32)
-        edge(c,crown,4.4,0x65402f)
-        capband=closed((-180,-86),(-88,-107,85,-106,181,-83),(174,-106),(68,-140,-98,-134,-172,-112))
-        fill(c,capband,wash('hide',.42),.97)
-        edge(c,capband,3.2,0x593524)
-        for j in range(7):
-            u=-166+j*17
-            brush(c,[(u,-123),(u+3,-126),(u+5,-128),(u+8,-142-j*2)],.9,0x71331a,.29)
-        brush(c,[(-131,-117),(-80,-127),(-8,-128),(76,-123)],2.8,0xf0c58f,.64)
-        brim=closed((-201,-42),(-205,-76,-158,-96,-79,-103),(22,-113,154,-105,190,-70),(204,-61,204,-35,195,-32),(171,-94,-163,-109,-201,-42))
-        fill(c,brim,wash('ochre',.7))
-        edge(c,brim,3.4,0x563322)
-        brush(c,[(-200,-43),(-171,-111),(138,-111),(187,-62)],5,0xfff2d2,.93)
-        brush(c,[(-183,-47),(-136,-107),(119,-90),(170,-56)],3.2,0x5f3823,.85)
-        x=158*si(a)
-        if abs(a)<65:
-            bridge=path((x-29,-119),(x,-132,x+26,-119))
-            line(c,bridge,0x482722,13,.85,.9);line(c,bridge,0xad724c,6,.8,.5)
-        for offset in sorted([a-20,a+20],key=abs,reverse=True):
-            draw_goggle(c,offset)
-def side_x(y,theta,w=181,h=150,curvepower=.44):
-    return w*max(0,1-(abs(y)/h)**2.18)**curvepower*si(clip(theta,-90,90))
-def egg(w,h,warp=0):
-    return poly([(w*copysign(abs(cos(t))**.886,cos(t))*(1+warp*sin(t)),h*copysign(abs(sin(t))**.89,sin(t))) for t in (pi*i/96 for i in range(192))])
-def draw_eye(c,x,y,a,p,which):
-    # The iris rotates along a rounded cheek, with a falling upper lid and moving glint.
-    visibility=1-smooth(77,88,abs(a))
-    if visibility<=0:return
-    width=(.78+.22*co(a))*visibility
-    closedness=clip(max(p.blink,p.wink if which==-1 else 0))
-    ox=p.eye_x*4.5;oy=p.eye_y*4
-    with space(c,x+ox,y+oy,-1.8*si(a),width,1):
-        inside=(1-closedness)**.76
-        if inside>.05:
-            e=ell(0,0,14.6*(.8+.2*inside),17.7*inside*(1+.07*p.mood))
-            fill(c,e,shader((0,-14),(0,18),[0xff201c1c,0xff282121,0xff4b3a32]),.99,.5)
-            edge(c,e,1.5,0x231e20)
-            fill(c,ell(-4,-6*inside,4.4,4.7*inside),0xfff6e8,inside)
-            fill(c,ell(5.6,8.5*inside,1.9,1.5*inside),0xfad5ad,inside*.65)
-        if closedness>.11:
-            amt=9*p.smile+1
-            brush(c,[(-21,3+amt*.48),(-11,-amt),(9,-amt-2),(21,3+amt*.48)],7.5,0x282122,closedness,.48)
-        if abs(p.mood)>.26:
-            v=-45-6*p.mood
-            with space(c,0,v,-which*max(0,-p.mood)*22):
-                brush(c,[(-22,3),(-9,0-12*p.mood),(6,-4-8*p.mood),(21,0)],5.6,0x322326,smooth(.26,.8,abs(p.mood)))
-def beakpos(a,op):
-    s=abs(si(a))
-    f=-1 if a<0 else 1
-    reach=1-smooth(95,117,abs(a))
-    return (f*(171*s+9*s**5+30*(s**3)*reach),13+op*1.5)
-def bill(c,a,p):
-    ca=abs(a);s=abs(si(a));face=co(a)
-    if ca>=117:return
-    fac=1-smooth(94,117,ca)
-    gap=clip(p.open)*fac
-    x0=171*s+9*s**5
-    with space(c,copysign(x0,a),12,0,(-1 if a<0 else 1)*fac,1):
-        spread=27-3*s
-        left=-spread+10*s;right=32+2*s
-        tip=(19*s,9+36*gap)
-        lower=closed((left,-2),(left-2,10,tip[0]-9,tip[1],*tip),(tip[0]+10,tip[1]+1,right-3,9,right,-3),(0,-14))
-        fill(c,lower,shader((0,0),(0,46),[0xffee761f,0xfff79939]));edge(c,lower,2.4,0xae4817)
-        if gap>.13:
-            throat=closed((left+2,0),(1,-9,right-8,0),(right-8,5,tip[0]+5,tip[1]-6,tip[0],tip[1]-6),(tip[0]-7,tip[1]-6,left+2,8,left+2,0))
-            fill(c,throat,0x882b1b)
-            with mask(c,throat):
-                fill(c,ell(tip[0]-7,tip[1]-10,21,12),0xe97453)
-        cap=closed((left,1),(left-3,-11,-6,-19,3,-18),(16,-18,right+3,-8,right,1),(21,-2,12,2,8,3),(1,5,left+6,6,left,1))
-        fill(c,cap,shader((1,-21),(2,3),[0xffffb450,0xfff48722]));edge(c,cap,2.2,0xaf4a13)
-        brush(c,[(left+5,-1),(-25,-9),(-14,-19),(-2,-18)],2.7,0xffdea1,.85)
-def face(c,p):
-    a=p.look
-    with space(c,*p.head,p.tilt):
-        with space(c,0,-p.lift,p.hat):
-            underside=ell(0,-49,201,52)
-            fill(c,underside,wash('ochre',.56))
-            fill(c,underside,0x874324,.48);edge(c,underside,3.6)
-        h=egg(181,150,.038)
-        fill(c,h,wash('ink',.69))
-        with mask(c,h):
-            fill(c,h,shader((0,-100),(0,135),[0x69202028,0x00251917,0x59897666]))
-            blot(c,-138,52,104,90,0xd9b7a2,.17)
-            # Two rounded lobes project around the forehead toward the beak.
-            right=[(0,-29),(7,-52),(16,-78),(25,-89),(35,-88),(43,-80),(52,-58),(58,-29),(61,0),(65,39),(81,85),(94,117),(105,138),(110,150)]
-            points=[(side_x(y,a+u*sgn,187+max(0,y-45)*.52),y) for sgn,seq in [(-1,right[::-1]),(1,right[1:])] for u,y in seq]
-            points+=[(points[-1][0],175),(points[0][0],175)]
-            q=sk.Path();q.moveTo(*points[0])
-            for x,y in zip(points[1:],points[2:]):q.quadTo(*x,*lerp(x,y,.5))
-            q.lineTo(*points[-1]);q.close()
-            if abs(a)<172:
-                line(c,q,0xf9dcbd,10,.24,2.7)
-                fill(c,q,wash('paper',.59),1,.95)
-                fill(c,q,0xfffcf6,.40)
-                fill(c,q,shader((0,-88),(0,142),[0x26352936,0x00ffebcf,0x2dc17953],[0,.36,1]))
-            for side in (-1,1):
-                b=a+side*38
-                if abs(b)<91:
-                    x=side_x(37,b)
-                    blot(c,x,34,38*max(.42,co(b)),24,0xf78c67,p.blush*.64)
-                    for j in range(3):
-                        u=x-9+8*j
-                        brush(c,[(u,29),(u-3,32),(u-5,44),(u-6,45)],2.1,0xd5614a,.36*p.blush)
-                b=a+side*23
-                draw_eye(c,side_x(-5,b,172),-7+1.7*side*si(a),b,p,side)
-            brush(c,[(-147,55),(-134,96),(-123,101),(-90,122)],2.5,0xe3c4a7,.55)
-        edge(c,h,2.85,0x302321,.91)
-        bill(c,a,p);helmet(c,p)
+        advance=74 if n else (-7+65*max(self.contact,self.bearing[0],.39*self.grip))
+        x=r*119*co(self.yaw)+advance*si(self.yaw)+r*self.shoulderroll
+        sh=turn((self.body_x*x,(-111-r*3*si(self.yaw))*self.sy),self.lean)
+        crawl=(229,-10) if n else (53,-22)
+        return add(lerp(sh,crawl,self.contact),self.shoulder_delta[n])
 
+def mass(p):
+    # A pear-shaped flank. The side over the swinging foot lifts slightly while
+    # the planted side takes the weight. This leaves room to see the little heel.
+    a,b=p.feet
+    lean=smooth(28,3,abs(p.lean))*(1-p.sit)
+    roll=clip((b[1]-a[1])/88,-1,1)*lean
+    up=abs(roll)
+    l=-17*max(0,roll);r=31*min(0,roll)
+    h=4*(1-p.sit)*(1-p.contact)*(1-.45*up)
+    return closed((-110,-146),(-125,-107,-149,-54,-157,7),
+                 (-176,86+l,-133,140+l-h,-64,140+l-h),
+                 (-15,145-h,67,147+r-h,109,118+r-h),
+                 (170,86+r,180,27,163,-26),
+                 (156,-82,120,-134,101,-155),
+                 (54,-166,-87,-174,-110,-146))
 def body(c,p):
-    # round torso in its own coordinate system; one material from chest to belly.
     with space(c,0,0,p.lean,p.body_x,p.sy):
+        b=mass(p)
+        backwash(c,b)
         y=p.yaw
-        b=egg(166,161,.12)
-        fill(c,b,wash('ink',.82))
         with mask(c,b):
-            blot(c,-108,99,147,118,0xc7af9a,.44)
-            fill(c,b,shader((-75,-135),(-53,154),[0x67322b36,0x00000000,0x587c6d62]))
-            z=[]
-            for s,j in [(-1,-1),(1,1)]:
-                for i in range(33):
-                    yy=160*(2*i/32-1)*j
-                    a=clip(y+s*(71+.127*yy),-90,90)
-                    h=170*(1+.13*yy/160)*sqrt(max(.002,1-(abs(yy)/166)**2.32))
-                    z.append((h*si(a),yy))
-            q=poly(z)
-            if y<162:
-                fill(c,q,wash('paper',.61,11))
-                fill(c,q,0xfffcf6,.39)
-                line(c,q,0xfef2d7,7,.22,2.2)
-                fill(c,q,shader((0,-130),(0,160),[0x74663826,0x09d49d75,0x00ffffff,0x51663b26],[0,.3,.7,1]))
-            brush(c,[(-143,-22),(-155,59),(-113,132),(-70,138)],2,0xffdfb9,.48)
-            blot(c,137,115,122,71,0xaa6c43,.16)
-        edge(c,b,3.2,0x392721)
-def foot(c,pt,angle,show=0,s=.95):
-    # rounded tiny webbed foot, underside revealed as feet lift toward lens.
-    with space(c,*pt,angle,s,s):
-        a=clip(show)
-        h=19+20*a
-        p=closed((-44,5),(-47,-h*.9,-24,-h-4,1,-h),
-            (12,-h,30,-h+3,31,-h*.59),
-            (42,-h*.49,49,-h*.24,43,0),
-            (51,h*.31,44,h*.59,32,h*.61),
-            (32,h*.93,13,h*.96,3,h*.94),
-            (-26,h*.93,-43,17+10*a,-44,5))
-        fill(c,p,wash('ochre',.44))
-        fill(c,p,shader((-25,-h),(7,h),[0xebe7731d,0xa4ff9320,0xb6e77819]))
-        edge(c,p,2.8,0xac4a14)
-        brush(c,[(31,-h*.59),(29,-h*.6),(22,-h*.55),(13,-h*.32)],1.8,0xa14612,.7)
-        brush(c,[(43,0),(33,-1),(27,1),(17,4)],2.6,0xb34d19,.76)
-        brush(c,[(-31,-h*.69),(-21,-h*1.03),(4,-h*.91),(21,-h*.81)],2.1,0xffe8b7,.9)
-def bridgeleg(c,p,k):
-    f=p.feet[k]
-    # the heel extends out of the belly only on extreme poses
-    hs=turn((((-1 if k==0 else 1)*76*co(p.yaw))-11*si(p.yaw),109*p.sy),p.lean)
-    toe=add(f[:2],turn((-16,0),f[2]))
-    dl=sub(toe,hs);ll=hypot(*dl)
-    if ll>55:
-        with space(c,*hs,degrees(atan2(dl[1],dl[0]))):
-            leg=closed((0,-39),(ll*.34,-31,ll*.62,-17,ll-1,-13),(ll+4,3,ll-3,9),(ll*.58,23,ll*.51,27,0,39))
-            fill(c,leg,wash('ink',.53));edge(c,leg,2.2,0x3e332c)
-def arm(c,p,n):
-    root=p.shoulder(n)
-    angle=p.wing[n];span=p.wsize[n]*207
-    if p.anchor[n] is not None:
-        delta=sub(p.anchor[n],root)
-        angle=degrees(atan2(delta[1],delta[0]))
-        span=max(36,hypot(*delta))
-    h=p.wsize[n]**.26
-    if span<125:h*=.82
-    with space(c,*root,angle,span/211,h*(1 if n==0 else -1)):
-        w=closed((-22,-21),(9,-61,91,-61,162,-35),(186,-25,213,-6,210,0),
-            (201,23,166,32,132,37),(66,52,16,48,-14,37),(-29,28,-37,0,-22,-21))
-        fill(c,w,wash('ink',.55))
-        fill(c,w,shader((0,-65),(23,64),[0x00342d2c,0x86483a35,0x869e9185]),.75)
-        if n:fill(c,w,0x302829,.25)
-        edge(c,w,2.8,0x2d2522)
-        brush(c,[(23,35),(72,52),(175,32),(202,9)],3.4,0xffedcf,.51)
-        brush(c,[(162,23),(181,18),(194,10),(210,-1)],1.7,0xfff0d1,.66)
-        brush(c,[(77,-48),(107,-50),(149,-45),(175,-31)],2.5,0x47302a,.72)
+            # The white bib falls from the scarf in a single soft curve.
+            def pos(yy,sgn):
+                a=sgn*(50+.046*yy)+y*.84
+                h=177*sqrt(max(.16,1-(abs(yy-4)/170)**2.5))
+                return h*si(clip(a,-90,90))
+            left=[(pos(i,-1),i) for i in (-152,-98,-44,0,60,104,144)]
+            right=[(pos(i,1),i) for i in (144,87,16,-48,-100,-153)]
+            if y<161:
+                q=closed(left[0],(*left[1],*left[2],*left[3]),
+                         (*left[4],left[5][0]-6,112,*left[6]),
+                         (left[-1][0]+7,175,right[0][0]+4,175,*right[0]),
+                         (right[1][0]+16,97,right[2][0]+8,21,*right[3]),
+                         (*right[4],*right[5]))
+                if y>42:
+                    line(c,q,0xefd8c5,37,.16*smooth(48,85,y),6.2)
+                    blot(c,side_x(26,y-59),43,112,90,0xd7c0a9,.47*smooth(45,81,y),21)
+                line(c,q,0xfae7d4,6,.39,1.74)
+                china(c,q)
+                fill(c,q,shader((0,-127),(0,142),[0x59522c1b,0x03e3a568,0x03ffebd3,0x56a68e86],[0,.21,.70,1]))
+                with mask(c,q):
+                    # The lower belly is painted on the curve of the body.
+                    # The cool reflected wash sits inside the tufted boundary.
+                    blot(c,-34,113,99,63,0xe6b65d,.20)
+                    blot(c,67,118,69,43,0xd8a04d,.13)
+                    line(c,b,0x806155,46,.12,7.34)
+                    line(c,b,0x8f7c8d,29,.17,6.34)
+                    line(c,b,0xb6afac,21,.2,2.42)
+            blot(c,103,122,80,27,0x976c52,.10)
+        contour(c,b,0x503828,3.4,.72)
+        line(c,b,0x372622,2.6,.84,.91)
+        rim(c,[(159,-46),(175,-2),(169,44),(141,71)],4.9,0x4d392b,.64)
+        brush(c,[(151,-57),(167,-29),(177,9),(160,44)],3.6,0xfff5e0,.87)
+        # Uneven dry ink caught in the underbelly, following the contour.
+        with mask(c,b):
+            line(c,b,0x442b1e,12,.17,2.12)
+
+def pack_centre(p):
+    # At the side, follow the curve of the upper back. In a prone pose
+    # the straps wrap around the ribs and the pack tips towards the neck.
+    ang=p.yaw
+    x=-(167-6*max(p.bearing))*si(ang)-48*si(2*ang)*smooth(4,38,ang)*smooth(104,66,ang)
+    return lerp(turn((x,-38+p.pack-13*p.contact),p.lean),(-53,-149+p.pack*.34),p.contact)
+
+def pack_side(c,p,front=False):
+    pos=pack_centre(p)
+    side=1-.31*smooth(92,114,p.yaw)
+    with space(c,*pos,p.lean+5*si(p.yaw)+p.packangle,(1+.062*p.contact)*side,1+.122*p.contact):
+        # Spiral roll, front pocket and folded ochre canvas from sheet 4.
+        q=closed((458,519),(460,491,467,470,482,459),
+                 (460,434,481,399,531,396),(546,395,559,395,566,402),
+                 (555,419,544,448,542,479),(531,505,530,536,533,559),
+                 (527,577,474,572,461,545),(458,537,457,524,458,519))
+        if not front:
+            blot(c,0,48,72,79,0x301b12,.23)
+            cel(c,'photo',q,511,477,-3,1.25,1.28)
+        else:
+            q=closed((474,453),(468,437,478,417,493,409),
+                   (508,399,533,397,548,396),(556,396,561,396,564,402),
+                   (553,414,547,438,540,451),(539,465,484,487,474,453))
+            cel(c,'photo',q,511,477,-3,1.25,1.28,front)
+
 def backpack(c,p):
     if not p.bag:return
-    side=smooth(63,140,p.yaw)
-    pos=turn((-(174+30*p.contact)*si(p.yaw)-13*co(p.yaw),-6+p.pack),p.lean)
-    with space(c,*pos,p.lean+8*si(p.yaw)+p.packangle):
-        if side>.65:blot(c,6,12,87,101,0x301b12,.33)
-        stamp(c,parts('pack' if p.yaw<118 else 'back'),0,0,162+17*side,188,1)
-def camera(c,p):
+    y=p.yaw
+    if y>87:
+        fold=smooth(87,116,y)
+        if fold<.002:return
+        pos=turn((mix(-163,-153,fold)*si(y),-29+p.pack),p.lean)
+        depth=smooth(99,169,y)
+        with space(c,*pos,p.lean+p.packangle,1.19*(.44+.04*fold+.52*depth),.91+.09*fold+.21*depth):
+            # The rear flap rolls into view from the outer seam. Preserve
+            # its weave and buckles rather than squeezing it into a line.
+            if fold<1:
+                sx=mix(-167,178,fold)
+                c.clipPath(closed((-190,-190),(sx,-190),(sx+21,-19,sx-23,74,sx,179),(-190,179)),True)
+            blot(c,3,39,124,84,0x231610,.44)
+            q=closed((969,412),(969,390,976,375,987,380),
+                      (992,345,1018,358,1041,358),(1052,353,1067,357,1085,357),
+                      (1113,354,1144,360,1161,355),
+                      (1188,353,1186,362,1190,380),
+                      (1204,379,1204,398,1202,418),(1196,452,1186,455,1181,482),
+                      (1191,503,1192,550,1161,568),(1132,589,1042,589,1004,571),
+                      (985,563,975,538,976,511),(976,486,998,482,992,473),
+                      (987,445,972,422,969,412))
+            cel(c,'views',q,1085,471)
+
+
+def roll_top(c,p):
+    if not p.bag or p.yaw>=116:return
+    y=p.yaw
+    f=smooth(26,37,y)*smooth(91,66,y)*(1-smooth(33,59,abs(p.lean)))
+    # The roll passes behind the shoulder when the child leans onto the ledge.
+    f*=1-smooth(.06,.88,p.contact)
+    if f>.005:pack_side(c,p,f)
+    # The shoulder mantle is part of the dark flank. The strap is a
+    # continuous harness that travels up over it and back to the canvas bag.
+    with space(c,0,0,p.lean,p.body_x,p.sy):
+        side=smooth(6,54,y)
+        visible=smooth(116,83,y)
+        x,h=turn(p.shoulder(0),-p.lean)
+        x/=p.body_x;h/=p.sy
+        # Dark feathers inside the loop hide the transition from rib to wing.
+        dark=closed((x-63,h+4),(x-43,h-36,x+18,h-55,x+46,h-20),
+              (x+77,h+15,x+34,h+114,-152,25),
+              (-151,-11,-145,-68,x-63,h+4))
+        with mask(c,mass(p)):
+            backwash(c,dark,side*visible)
+        for i in (-1,1):
+            u=visible if i<0 else 1-smooth(5,32,y)
+            if u<.002:continue
+            with space(c,0,0,0,-i,1):
+                z=side if i==-1 else 0
+                A=[(-111,-154),(-103,-147),(-112,-126),(-119,-97),
+                   (-129,-61),(-140,-41),(-155,-21)]
+                B=[(-177,h+83),(x-71,h-50),(x+25,h-64),(x+51,h-14),
+                   (x+92,h+56),(x+23,h+110),(-173,29)]
+                v=[lerp(a,b,z) for a,b in zip(A,B)]
+                if p.contact>0 and i==-1:
+                    goals=[(1,-177),(97,-131),(154,-69),(105,1),(58,64),(-79,17),(-140,-138)]
+                    def inverse(z):
+                        x1,y1=turn(z,-p.lean)
+                        return x1/p.body_x,y1/p.sy
+                    v=[lerp(k,inverse(g),p.contact) for k,g in zip(v,goals)]
+                band=path(v[0],(*v[1],*v[2],*v[3]),(*v[4],*v[5],*v[6]))
+                with mask(c,mass(p)):
+                    line(c,band,0x271e1b,23+6*z,.93*u,.56)
+                    line(c,band,tint('rust'),17+5*z,.99*u,.48)
+                    line(c,band,0xdfac66,16+4*z,.53*u,.47)
+                    line(c,band,0xf6d59f,7,.36*u,.87)
+                    if .26<z<.99:
+                        k=ramp(z,.26,.48,.93,.99)
+                        pos=arcpts(*v[3:],10)[6]
+                        with space(c,*pos,41):
+                            buckle=poly([(-13,-7),(12,-7),(12,7),(-13,7)])
+                            line(c,buckle,0x52301d,5,.88*k,.4)
+                            line(c,buckle,0xd1a670,2,.92*k,.43)
+
+def camera_pose(p):
+    yaw=p.yaw
+    u=si(yaw)
+    anchor=turn((82*u,-118*p.sy),p.lean)
+    oblique=smooth(40,86,yaw)
+    cam=add(anchor,turn(((87-18*oblique)*u+p.camoff,105+6*oblique-p.camlift),.54*p.lean+p.camangle))
+    # At profile the hanging body clears the outside contour before
+    # turning behind it. Keep its width and the two strap ends in sync.
+    orbit=34*ramp(yaw,79,95,99,125)*(1-p.contact)
+    cam=add(cam,turn((orbit,0),p.lean))
+    if p.shotlift>0:
+        az=longi(p.look)
+        # Viewfinder stays below the eyebrow. Index the lens centre from
+        # the eye line with clearance for the cheek and lower mandible.
+        target=p.upper((si(az)*192+65,71+31*abs(si(az))))
+        # Lead with the camera, then settle in against the cheek.
+        cam=add(lerp(cam,target,p.shotlift),(14*sin(pi*p.shotlift),0))
+    if p.camlocal is not None:cam=p.camlocal
+    angle=mix(p.lean*.27+.72*p.camangle-13*si(yaw),-9+.13*p.camangle,p.contact)
+    return cam,mix(angle,-9+1.4*si(p.t*167),p.shotlift)
+
+def camwidth(p):
+    return (1-(.32*smooth(47,90,p.yaw)+.21*ramp(p.yaw,77,95,108,144))*(1-p.contact))*(1+.34*p.shotlift)
+def shutter_grip(p,n):
+    cam,ang=camera_pose(p)
+    return add(cam,turn((((54 if p.shutter else 50) if n else -39)*camwidth(p),
+                  mix((24 if p.shutter else 15) if n else 22,-5 if n else 20,p.shotlift)),ang))
+def camera(c,p,part='all'):
     if not p.camera_on:return
     yaw=p.yaw
-    if yaw>145:return
-    anchor=turn((89*si(yaw)+8,-104*p.sy),p.lean)
-    cam=add(anchor,turn((48*si(yaw)+p.camoff,112-p.camlift),.65*p.lean+p.camangle))
-    if p.shotlift:cam=lerp(cam,p.upper((195,-3)),p.shotlift)
-    if p.camlocal is not None:cam=p.camlocal
-    fac=1-smooth(112,145,yaw)
-    angle=p.lean*.17+p.camangle*.84+5*si(yaw)
-    if 9<=p.t<17:
-        # the loose camera slides around the ribcage; project its base above the ledge
-        ct=ramp(p.t,12.7,13.39,16.38,16.76)
-        cx,cy=p.world(cam)
-        cy=mix(cy,481+3*sin(12*p.t),ct*smooth(456,493,cy))
-        cx-=39*ct
-        if cy>484:cx-=max(0,cx-657)*smooth(484,564,cy)
-        cam=((cx-p.x)/p.size,(cy-p.y)/p.size)
-        angle=mix(angle,-10+5*sin(11*p.t),ct)
-    front=smooth(61,14,yaw)
-    with space(c,*cam,angle):
-        blot(c,-3,8,63,58,0x3c261a,fac*.39)
-    for d in [-1,1]:
-        start=turn((d*83*co(yaw)+28*si(yaw),-132*p.sy),p.lean)
-        end=add(cam,turn((d*36,-9),angle))
-        q=path(start,(*lerp(start,end,.58),*end))
-        line(c,q,0x42291f,10,fac*.97,.78)
-        line(c,q,0x97562d,5.8,.85*fac,.51)
-    with space(c,*cam,angle):
-        stamp(c,parts('cam' if p.yaw>24 else 'front'),0,0,98,84,fac)
+    cam,angle=camera_pose(p)
+    foreshorten=camwidth(p)
+    for d in (() if part=='body' else (-1,1)):
+        edge=39*ramp(yaw,77,91,96,117)*(1-p.contact)
+        x=d*93*co(yaw)+61*si(yaw)+edge
+        x=mix(x,min(87,x),smooth(78,97,yaw))
+        start=turn((x,-132*p.sy),p.lean)
+        start=lerp(start,add(p.neck,(d*84,-1)),p.contact)
+        end=add(cam,turn((d*54*foreshorten,-26),angle))
+        mid=add(lerp(start,end,.5),(11*d*p.shotlift,97*p.shotlift))
+        if d>0 and p.shotlift>.1:
+            mid=lerp(mid,add(lerp(start,end,.45),(3,26)),smooth(.1,.63,p.shotlift))
+        q=path(start,(*mid,*end))
+        opacity=1-smooth(.44,.92,p.shotlift) if d>0 else 1
+        line(c,q,0x46291d,10,.99*opacity,.56);line(c,q,0x9d6943,5.9,.98*opacity,.38)
+        fill(c,ell(*end,5.8,4.3),0xc99861,.96)
+    if part!='strap':camera_body(c,*cam,angle,foreshorten,1+.34*p.shotlift)
+def camera_body(c,x,y,angle=0,sx=1,sy=1):
+    with space(c,x,y,angle,sx,sy):
+        blot(c,-4,12,63,46,0x594235,.21)
+        q=closed((211,470),(211,466,213,464,220,463),(221,456,235,458,234,463),
+                 (239,463),(244,454),(270,454),(277,462),
+                 (283,462),(282,458,298,456,297,463),
+                 (305,462,307,467,307,476),(306,517),
+                 (305,524,304,526,297,526),(220,525),
+                 (213,525,211,522,211,515))
+        cel(c,'views',q,259,490,0,1.18,1.16)
+
 def sash(c,p):
-    with space(c,*p.neck,p.lean*.72,1.04,1.0):
-        shape=closed((-141,-21),(-130,-36,-83,-14,-36,-22),(-4,-21,83,-26,112,-35),(148,-44,147,-15,139,-8),(155,2,155,24,128,26),
-                     (68,34,37,33,-8,32),(-57,30,-124,44,-138,25),(-158,5,-132,9,-141,-2),(-148,-12,-148,-10,-141,-21))
-        fill(c,shape,wash('red',.69));edge(c,shape,2.5,0x932620)
-        fill(c,shape,shader((-92,28),(-46,-37),[0x1afa2c10,0x21ff6651,0x81771b14]))
-        brush(c,[(-130,-5),(-84,-15),(-51,-2),(-22,-7)],5.3,0x96241a,.8)
-        brush(c,[(-131,24),(-81,-2),(97,27),(133,-12)],4.5,0xff9074,.72)
-        brush(c,[(56,26),(97,21),(127,27),(142,7)],3,0xffdaba,.86)
-        brush(c,[(-133,29),(-94,23),(-87,32),(-46,23)],2.3,0x8f1e16,.75)
+    u=si(p.yaw)
+    flip=1 if p.tailside>=0 else -1
+    with space(c,*p.neck,mix(p.lean*.6-1.9*u,18,p.contact),flip*(1-.018*u),1):
+        # The upper edge dips below the cheek, leaving the mouth free.
+        q=closed((145,378),(144,365,149,351,157,347),
+              (195,373,221,373,259,376),(302,376,327,368,364,346),
+              (371,347,372,357,368,366),(379,376,365,386,344,397),
+              (291,421,280,425,254,422),(208,417,168,397,145,378))
+        cel(c,'views',q,259,388,-1.3,1.211,1.066)
+
 def streamer(c,p):
     # Traveling bend along the two loose fabric tails. Length preserved by integrating tangent angles.
     t=p.t
     dd=p.tailside
-    a=add(p.neck,turn((-dd*101,-5-30*p.contact),p.lean*.58))
+    a=add(p.neck,turn((-dd*114,-8-24*p.contact),p.lean*.58))
     for idx in [1,0]:
         if idx==0 and p.tail_len<=.02:continue
         x,y=a
@@ -334,45 +331,110 @@ def streamer(c,p):
         for j in range(n+1):
             u=j/n
             speed=clip(p.scarfwind)
-            angle=(12-19*idx)*(.46+1.2*u)+p.scarflift*(1-.37*u)
-            angle+=sin(phase-u*6.5+.3)*(12+15*u)*(.63+.67*speed)
+            angle=(10-28*idx)*(.58+1.13*u)+18*cos(3.12*u+.22*idx)+p.scarflift*(1-.37*u)
+            angle+=sin(phase-u*6.5+.3)*(9+12*u)*(.67+.63*speed)
             angle+=8*sin(t*3.6+1.2-u*4.6)+p.wave*cos(4.5*u-1.1)
-            angle-=54*(1-speed)*u**1.6
-            length=(317+42*p.contact-42*idx)/n*(p.tail_len if idx==0 else 1)
+            angle-=(31*(1-speed)*u**1.6+11*smooth(.52,1,u))
+            angle+=(29+11*idx)*smooth(.73,1,u)
+            length=(142+12*p.contact+51*p.motion-7*idx)/n*(p.tail_len if idx==0 else 1)
             dx=-dd*co(angle);dy=-si(angle)
-            ww=(42-6*idx)*(1-.23*u)*(.75+.33*sin(pi*u))*(1-.965*smooth(.74,1,u))
+            ww=(46-9*idx)*(1-.23*u)*(.84+.16*sin(pi*u))*(1-.13*smooth(.8,1,u))
             points.append((x,y));width.append(ww)
             upper.append((x+dy*ww*.38,y-dd*dx*ww*.38))
             lower.append((x-dy*ww*.37,y+dd*dx*ww*.37))
             x+=length*dx;y+=length*dy
-        stroke(c,points,width,wash('red',.77),.99,.9)
-        if idx:stroke(c,points,width,0x9b211c,.34)
-        stroke(c,lower,[x*.18 for x in width],0xff8e70,.57,.6)
-        stroke(c,upper,[x*.12 for x in width],0x9f1912,.56,.52)
-        line(c,poly(lower[17:38],False),0xffceaa,1.8,.56,.6)
-        for j in (26,32,38):
-            line(c,poly([(x,(y+width[k]*.26)) for k,(x,y) in enumerate(points) if k>j],False),0xf6b99a,1.6,.68,.58)
+        stroke(c,points,[w+2 for w in width],0x723423,.97,.51)
+        stroke(c,points,width,tint('vermilion'),1,.52)
+        if idx:stroke(c,points,width,0xc12b20,.22)
+        stroke(c,lower,[x*.17 for x in width],0xffaf90,.33,.84)
+        stroke(c,upper,[x*.14 for x in width],0xb12615,.33,.99)
+        line(c,poly(lower[17:38],False),0xffb88a,1.3,.31,1.3)
+        # Free ends of the woven scarf taper into three small filaments.
+        tangent=mul(sub(points[-1],points[-2]),1/max(.01,hypot(*sub(points[-1],points[-2]))))
+        perpendicular=(-tangent[1],tangent[0])
+        for j in (-1,0,1):
+            start=add(points[-2],mul(perpendicular,width[-1]*j*.25))
+            end=add(add(start,mul(tangent,18+5*j*idx)),mul(perpendicular,3*sin(3.8*t+j)+5*j))
+            root=add(start,mul(tangent,-3))
+            fringe=closed(add(root,mul(perpendicular,5.96)),
+                  (*add(start,mul(tangent,8)),*end),
+                  (*add(end,mul(tangent,-7)),*add(root,mul(perpendicular,-5.9))))
+            fill(c,fringe,tint('vermilion'))
+            brush(c,[add(start,mul(perpendicular,5)),add(start,mul(tangent,6)),end,end],1.1,0x854031,.85)
+        for j in (22,32,38):
+            line(c,poly([(x,(y+width[k]*.26)) for k,(x,y) in enumerate(points) if k>j],False),0xffede0,1.65,.48,1.14)
+
 def draw(c,p):
     with space(c,p.x,p.y,0,p.size*p.flip,p.size):
-        farback=p.yaw>97
-        tailfront=(p.yaw>=133 and abs(p.lean)<36)
+        back=p.yaw>=98
+        tailfront=p.yaw>=131 and abs(p.lean)<36
         if not tailfront:streamer(c,p)
-        if not farback:backpack(c,p)
+        if p.bag and 7<p.yaw<117:pack_side(c,p)
+        # The far wing rests behind the ribcage. Only purposeful gestures bring
+        # it round the front. No yaw threshold that flips it across the scarf.
+        reachfar=over_chest(p)
+        if not reachfar:arm(c,p,1)
+        else:cradle(c,p,fingertip(p,1),True)
+        if p.yaw>88:
+            camera(c,p,'strap' if p.shotlift else 'all')
         for i in [1,0]:
             bridgeleg(c,p,i)
-            if p.sit<.55 and not (p.shownear and i==0):foot(c,p.feet[i][:2],p.feet[i][2],p.toe[i])
-        if not p.botharms and p.yaw>29:arm(c,p,1)
+            if not i and p.shownear:continue
+            if not p.sit>.44:shoe(c,p,i)
         body(c,p)
-        if p.sit>=.55:
-            for i in [1,0]:foot(c,p.feet[i][:2],p.feet[i][2],p.toe[i])
-        elif p.shownear:foot(c,p.feet[0][:2],p.feet[0][2],p.toe[0])
-        if p.shotlift==0:camera(c,p)
-        if farback:backpack(c,p)
+        if p.sit>.44:
+            for i in [1,0]:shoe(c,p,i)
+        elif p.shownear:shoe(c,p,0)
+        roll_top(c,p)
+        if not back:
+            # At the turn the projected camera has already moved out
+            # past the belly. Keep both strap ends fastened to the neck.
+            if p.yaw>88:
+                vis=smooth(98,88,p.yaw)
+                c.saveLayer(sk.Rect.MakeLTRB(-225,-320,402,348),sk.Paint(Alphaf=vis))
+            camera(c,p,'strap' if p.shotlift else 'all')
+            if p.yaw>88:c.restore()
+        # Establish the contact of the elbow with the flank before the scarf fold.
+        near_low=not (p.bearing[0] or p.after_body or p.shotlift>0 or p.grip or (p.botharms and p.anchor[0] is not None) or p.reachweight[0]>0)
+        # Acquire and let go below the same fold. When the camera rises,
+        # its body stays behind the wrist and in front of the scarf.
+        if p.shutter:near_low=p.shotlift==0
+        c.save()
+        # The lower face meets the upper fold, even when the head nods.
+        h=p.neck
+        a=p.lean*.66+4.8-3*si(p.yaw)
+        if abs(p.lean)<33:
+            polyline=[add(h,turn(pt,a)) for pt in [(-600,-830),(600,-830),(600,192),(181,5),(89,4),(20,10),(-61,9),(-157,10),(-600,271)]]
+            c.clipPath(poly(polyline),True)
         face(c,p)
+        c.restore()
+        if near_low:arm(c,p,0)
+        # A relaxed shoulder disappears into the cloth. When the elbow rises it
+        # comes past the front fold. The small overlap is local to the shoulder.
         sash(c,p)
-        if p.shotlift>0:camera(c,p)
         if tailfront:streamer(c,p)
+        if p.yaw>87:backpack(c,p)
         if p.after_body:p.after_body(c,p)
-        if p.botharms or p.yaw<=29:arm(c,p,1)
-        arm(c,p,0)
+        if reachfar:arm(c,p,1)
+        if p.shotlift>0:camera(c,p,'body')
+        if not near_low:
+            # A lower wing moves below the front fold of the scarf. As
+            # the camera clears the chest, only its distal end passes in
+            # front of the cloth. This keeps the armpit under the collar.
+            with space(c):
+                below=fingertip(p,0)
+                if not p.contact and below[1]>-210 and abs(p.lean)<38:
+                    h=p.neck
+                    angle=p.lean*.6-1.9*si(p.yaw)
+                    ty=turn(sub(below,h),-angle)[1]
+                    shift=1.22*max(0,52-ty)
+                    def neckpoint(x,y):return add(h,turn((x,y-shift),angle))
+                    # Follow the underside of the scarf, with no hard cut
+                    # across the moving forearm as the tip comes up.
+                    fold=closed(neckpoint(-291,-285),neckpoint(-237,-28),
+                         (*neckpoint(-147,-25),*neckpoint(-56,40),*neckpoint(0,37)),
+                         (*neckpoint(120,34),*neckpoint(137,-32),*neckpoint(275,-86)),
+                         neckpoint(269,-302))
+                    c.clipPath(fold,sk.ClipOp.kDifference,True)
+                arm(c,p,0)
         if p.sleeve:p.sleeve(c,p)

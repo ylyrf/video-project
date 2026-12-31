@@ -53,7 +53,7 @@ def birdwatch(t):
     p.hat+=beat(t,0,0,1.57,1,1.97,-22,2.21,-19,2.71,-7,3.11,5,3.53,0)
     p.lift+=29*pulse(t,2.07,.26)+6*abs(sin(t*12))*ramp(t,17.99,18.34,19.05,19.54)
     p.wing=track(t,[(0,105,61),(1.54,64,13),(2.24,190,-14),(3.18,143,11),(3.92,91,88),(4.76,98,69),(5.41,125,21),(5.82,129,61),(6.41,103,34),(7.46,161,58),(8.11,101,78),(8.52,127,49),(8.87,148,22),
-                  (9.68,94,31),(10.56,154,-18),(11.06,108,13),(12.12,148,17),(13.04,102,34),(13.91,84,91),(14.89,154,24),(15.48,158,21),(16.78,154,27),(17.21,127,28),(17.94,91,5),(18.23,199,-43),(19.34,166,-15),(20.68,131,3),(21.44,148,24),(22,112,73)])
+                  (9.68,94,31),(10.56,154,-18),(11.06,108,13),(12.12,148,17),(13.04,102,34),(13.91,84,91),(14.89,154,24),(15.48,158,21),(16.78,154,27),(17.21,127,28),(17.88,140,5),(18.46,177,-35),(19.34,166,-15),(20.68,131,3),(21.44,148,24),(22,112,73)])
     p.mood=beat(t,0,.2,1.98,1,2.67,-.7,3.81,.82,4.78,.23,5.34,.96,6.83,.73,7.57,-.11,9.13,-.56,10.21,.52,10.63,.99,11.62,.61,12.91,.29,14.58,-.46,15.89,-.43,16.82,.29,18.19,.98,19.12,-.21,20.57,.32)
     p.smile=.98;p.open=beat(t,0,.59,1.78,.86,2.41,.27,3.43,.12,3.94,.52,4.27,.19,5.14,.11,5.43,.84,5.83,.39,6.78,.21,7.54,.12,8.73,.31,9.32,.09,10.38,.11,10.64,.98,11.83,.75,12.81,.63,13.42,.73,14.33,.08,15.33,.34,16.77,.57,17.62,.11,18.14,.97,19.33,.54,19.88,.92,20.62,.81,21.42,.57)
     p.blink=max(blink(t,1.29,2.53,3.44,4.39,5.28,6.79,7.97,8.94,9.49,10.51,11.57,12.24,13.37,14.94,15.81,16.62,17.79,18.12,21.08),
@@ -63,29 +63,51 @@ def birdwatch(t):
     p.y+=6*sin(17*t)*ramp(t,19.28,19.58,20.64,20.95)
     # Grasp the brim. A direct path to the chest leaves two flipper tips together
     # just as the hat settles. Afterwards he deliberately tries to make the sound.
-    fix=ramp(t,1.77,2.48,3.21,3.66)
-    for k in (0,1):
-        if fix>0:reach(p,k,p.upper(turn(((1 if k else -1)*155,-68-p.lift),p.hat)),fix)
-    listen=max(ramp(t,5.26,5.67,6.27,6.89),ramp(t,9.25,9.78,10.48,11.19),ramp(t,16.94,17.41,17.92,18.16))
-    if listen>0:reach(p,0,p.upper((-87,-29)),listen)
+    fix=sweep(t,1.48,2.25)*(1-sweep(t,3.06,3.56))
+    listen=max(sweep(t,5.08,5.8)*(1-sweep(t,6.21,6.96)),
+               sweep(t,9.24,9.92)*(1-sweep(t,10.42,11.22)),
+               sweep(t,16.92,17.56)*(1-sweep(t,17.91,18.52)))
+    # Transfer between poses directly. In particular, going from a clap
+    # to listening must not visit the relaxed pose for even a single frame.
+    ready=max(sweep(t,3.06,3.56)*(1-sweep(t,3.83,4.44)),
+              sweep(t,8.26,8.89)*(1-sweep(t,9.24,9.92)),
+              sweep(t,15.03,15.58)*(1-sweep(t,16.92,17.56)))
+    tap=0
     for j,at in enumerate(CLAPS):
         dt=t-at
-        if -.47<=dt<=.35:
-            length=.159 if j>1 else .31
-            tap=ramp(t,at-length,at-.01,at+.044,at+length*.78)
-            if tap:
-                for k in (0,1):reach(p,k,(19+(9 if k==0 else -8),-29+(4 if k==0 else -4)),tap)
-            p.camangle+=9*sin(18*dt)*pulse(dt,.22,.18)
-            p.head_dy+=11*pulse(dt,.04,.08)
-            if j>=2:
-                p.y-=13*pulse(dt,-.03,.11)
-                p.lean+=4*pulse(dt,.02,.087)
-                p.open=max(p.open,.76*pulse(dt,.06,.096))
+        if not -.45<dt<.35:continue
+        length=.182 if j>1 else .276
+        tap=max(tap,ramp(t,at-length,at-.01,at+.035,at+length))
+        p.camangle+=8*sin(18*dt)*pulse(dt,.17,.16)
+        p.head_dy+=9*pulse(dt,.04,.08)
+        if j>=2:
+            squash(p,-.094*pulse(dt,-.03,.105))
+            p.lean+=3*pulse(dt,.02,.087)
+            p.open=max(p.open,.76*pulse(dt,.06,.096))
+    p.camlift-=25*ready
+    p.grip=.76*ready
     shock=sum(pulse(t,a+.11,.11) for a in RETURNS)
     p.hat+=shock*6;p.head_dy+=shock*8
-    for k in (0,1):
-        h=ramp(t,18.01+.15*k,18.48+.12*k,19.93,20.91)
-        if h:reach(p,k,p.upper(((-1 if not k else 1)*154,4)),h)
+    for k,d in enumerate((-1,1)):
+        cup=sweep(t,17.91+.12*k,18.52+.11*k)*(1-sweep(t,19.93,20.91))
+        pad=(26+d*(71-69*tap),-64+12*sin(pi*tap)+d*1.4)
+        o=p.shoulder(k)
+        brim=p.upper(turn((d*137,-37-p.lift),p.hat))
+        brim=lerp(o,brim,min(1.,234/max(1,dist(brim,o))))
+        ear=p.upper((-128,-13))
+        cheek=p.upper((d*141,18))
+        if 3.06<=t<=3.56:
+            # Hands leave the brim along the cheeks in one shallow arc.
+            point=lerp(brim,pad,ready)
+            reach(p,k,add(point,(-d*36*sin(pi*ready),0)))
+        elif not k and (9.24<=t<=9.92 or 16.92<=t<=17.56):
+            reach(p,k,add(lerp(pad,ear,listen),(60*sin(pi*listen),-2)))
+        elif not k and 17.91<=t<=18.52:
+            reach(p,k,lerp(ear,cheek,cup))
+        elif fix:reach(p,k,brim,fix)
+        elif ready:reach(p,k,pad,ready)
+        elif not k and listen:reach(p,k,ear,listen)
+        elif cup:reach(p,k,cheek,cup)
     squash(p,.34*pulse(t,18.96,.29))
     return p
 def shot(c,t):

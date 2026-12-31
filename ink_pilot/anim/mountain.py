@@ -36,7 +36,7 @@ def valley(c,t,p):
     for k in range(3):swift(c,786+66*t-27*k,260-53*sin(t*.76)-14*t+19*sin(k*4),t+.31*k,-14,.57+k*.12,alpha=.76)
     # Painterly contact wash on the individual steps.
     _,_,sz,ground,k,q=gait(t)
-    jump=(ground-p.y)/sz-171
+    jump=(ground-p.y)/sz-184
     contact(c,p.x,ground,161*sz,30*sz,0x291d21,.62-.0031*jump)
     for i,(t0,xx,yy,fs) in enumerate(STEPS):
         dt=t-t0
@@ -75,8 +75,11 @@ def shelf(c,t,p):
     contact(c,clip(p.x,258,587),818,226,43,0x2c1a1b,.57*smooth(4.13,3,t))
     contact(c,633,748,55,14,0x42211b,.91*ramp(t,2.73,2.92,3.68,3.93))
     if t>1.0:
-        for xx in [797,871]:
-            contact(c,xx,535-(xx-797)*.23,67,12,0x331f1a,.75*ramp(t,1.05,1.26,3.95,4.28))
+        for xx,yy,ta,tb in [(807,534,1.24,4.08),(884,514,1.21,3.78),
+                     (1009,501,4.22,4.42),(1054,533,4.77,4.89),
+                     (1192,535,5.43,6.91),(1390,496,4.98,6.98),(1141,523,7.32,7.56)]:
+            q=ramp(t,ta-.148,ta,tb,tb+.123)
+            if q>0:contact(c,xx-14,yy,44,9,0x331f1a,.78*q)
     if t>3.2:
         with mask(c,poly([(723,551),(742,531),(1496,474),(1494,550),(772,576)])):
             contact(c,max(p.x,811),530,263,42,0x342227,.72*smooth(3.28,4.49,t))

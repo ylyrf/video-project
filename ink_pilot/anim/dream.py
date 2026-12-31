@@ -1,7 +1,7 @@
 """15. Keep the bag on board. A rolling bag lands on an island of mist.
 The cloud pitches as the centre of gravity shifts and coasts after each stroke."""
 from travel import *
-from lake import grass_y,grass,loosebag
+from lake import grass_y,grass,loosebag,satchel
 from boreal import stars,fallstar
 
 PADDLES=(13.72,15.54,16.57,17.56,18.57,19.55,20.53)
@@ -35,11 +35,11 @@ def cloud(c,x,y,z,a,t):
             mist(c,-366-271*u,98+53*sin(t*1.83+j),221*u,176*u,t,1+j,.57*sin(pi*u),-8,0)
 def weight(t):
     x,y,z,a=sail(t)
-    bx,by,r=track(t,[(0,-680,-284,33),(.8,-430,-168,211),(1.41,-145,-115,315),(1.94,-32,-58,387),(2.49,-29,-72,347),
-             (3.13,-41,-78,354),(3.89,-42,-73,362),(4.62,-49,-104,370),(5.37,-55,-133,357),(6,-71,-139,354),
+    bx,by,r=track(t,[(0,-680,-284,33),(.8,-430,-168,211),(1.41,-145,-115,315),(1.94,-50,-58,387),(2.49,-47,-72,347),
+             (3.13,-41,-78,354),(3.89,-42,-73,362),(4.62,-59,-117,370),(5.37,-55,-133,357),(6,-71,-139,354),
              (6.83,14,-125,371),(7.48,85,-137,365),(8.21,147,-160,378),(8.74,87,-142,351),(9.46,-12,-123,356),(10.16,-33,-126,367),
-             (10.91,17,-118,363),(11.65,35,-67,361),(14,38,-67,357),(18.56,47,-71,362),(20.57,57,-71,362),(21.07,42,-119,372),
-             (21.42,-17,-212,344),(21.74,-162,-183,362),(22.14,-207,-109,372)])
+             (10.91,17,-118,363),(11.65,35,-67,361),(14,38,-67,357),(18.56,47,-71,362),(20.79,57,-71,362),(21.16,24,-118,372),
+             (21.43,-54,-155,344),(21.74,-138,-154,362),(22.14,-178,-114,372)])
     return (*aboard(t,bx,by),r+a)
 def voyager(t):
     x,y,z,a=sail(t)
@@ -63,39 +63,83 @@ def voyager(t):
     p.open=beat(t,0,.72,1.44,.91,2.39,.21,2.86,.29,3.49,.77,4.59,.24,5.54,.93,6.56,.47,7.53,.89,8.9,.57,9.79,.33,11.41,.14,12.21,.63,13.32,.32,14.05,.18,14.76,.95,15.89,.57,17.08,.87,18.41,.57,18.78,.96,19.56,.62,20.53,.83,21.42,.21,22.39,.81)
     p.mood=beat(t,0,.77,1.11,.91,2.13,-.86,3.36,.56,4.33,-.44,5.74,.95,8.32,.83,10.68,-.31,11.52,-.63,12.31,.31,13.46,-.33,14.78,.97,16.12,.31,20.48,.69,21.71,-.28,22.42,.41)
     p.scarfwind=.91+.07*sin(2.83*t);p.scarflift=15+16*sin(3.2*t)
-    if t<1.45:
-        p.feet=((-71-83*sin(11*t),147-80*max(0,sin(11*t)),42*sin(11*t)),(44+82*sin(11*t),151-62*max(0,-sin(11*t)),-32*sin(11*t)))
-        p.y-=22*abs(sin(10*t))
-    lying=ramp(t,.97,1.95,3.23,4.73)
+    if t<1.86:
+        q=beat(t,-.14,0,.31,.91,.72,2.05,1.13,3.27,1.51,4.43,1.83,5)
+        saved=(p.x,p.y)
+        stride(p,q,5,(-61,663),(594,751),31,.85,airtime=19)
+        # Blend to the position of the drifting cloud beneath the lead foot.
+        p.x,p.y=lerp((p.x,p.y),saved,smooth(.99,1.84,t))
+    lying=ramp(t,1.09,1.96,3.21,4.62)
     if lying:
-        p.feet=tuple((mix(f[0],-141-k*32,lying),mix(f[1],29+51*k+29*sin(t*11+k*2),lying),mix(f[2],72,lying)) for k,f in enumerate(p.feet))
-        p.y+=42*lying
-        p.camoff-=39*lying;p.camlift+=36*lying
+        # One heel rises above the other on the belly slide. Both stay
+        # tucked behind the bib while the hands catch the runaway bag.
+        legs=((-185,89+14*sin(t*9),67),(-164,-8+17*sin(8.4*t+1),56))
+        p.feet=tuple(tuple(mix(a,b,lying) for a,b in zip(src,dst)) for src,dst in zip(p.feet,legs))
+        p.shownear=False
+        p.y+=35*lying
+        p.camoff-=41*lying;p.camlift+=46*lying
     sit(p,smooth(4.09,5.13,t),(8+15*sin(5.81*t),11+14*sin(5.01*t+.92)))
+    run_wing=p.wing
     p.wing=track(t,[(0,113,12),(.48,41,122),(1.12,137,31),(1.72,1,-14),(2.57,18,4),(4.07,11,4),(6.38,73,58),(7.12,141,-21),
             (8.81,178,43),(10.12,97,58),(11.76,88,17),(12.41,121,57),(13.66,92,32),(15.06,157,-31),(16.43,145,46),
             (18.19,149,21),(20.12,111,34),(21.71,182,52),(22.68,144,-21),(24,76,21)])
+    p.wing=lerp(run_wing,p.wing,smooth(1.05,1.81,t))
     p.camangle+=15*cos(9*t)*ramp(t,5.7,6.51,10.17,11.91)
     bx,by,r=weight(t)
-    if t<22.15:
-        # Behind the near flipper, in front of the belly until it is swung onto his back.
-        p.botharms=t<11.61
+    if t<22.33:
         def grab(c,p):
             with space(c,*local(p,(bx,by)),r):
-                stamp(c,parts('back' if t<21.39 else 'pack'),0,0,127*z/p.size,143*z/p.size)
-        hold=max(ramp(t,1.81,2.44,11.62,12.11),ramp(t,20.55,21.13,21.96,22.3))
+                satchel(c,127*z/p.size,t>=21.65)
+        p.botharms=2.24<t<11.79 or 20.88<t<21.6
         if 2.17<t<21.79:p.after_body=grab
-        if hold:
-            for i in [0,1]:reach(p,i,local(p,(bx+(-34 if i==0 else 38)*z,by+21*z)),hold if i==0 else hold*smooth(2.38,3.26,t))
+        # First catch the near strap, then draw the satchel in against the
+        # belly. The outside wing lets go before it passes around the shoulder.
+        for k in (0,1):
+            first=ramp(t,1.96+.48*k,2.46+.77*k,11.43+.08*k,12.11)
+            # One palm supports the bottom as the opposite hand releases
+            # the loop. The second hand never needs to fold under its root.
+            second=(sweep(t,20.67+.05*k,21.16)*(1-sweep(t,21.58-.39*k,22.28-.58*k)))
+            hold=max(first,second)
+            if hold>.001:
+                turnback=sweep(t,21.07,21.72)
+                along=mix((-36,35)[k],(32,46)[k],turnback)
+                under=5+turnback*(44 if not k else 32)
+                if k:under+=21*ramp(t,4.36,5.23,10.91,11.72)
+                grip=turn((along*z,under*z),r)
+                target=local(p,add((bx,by),grip))
+                shoulder=p.shoulder(k)
+                short=lerp(shoulder,target,min(1.,225/max(1,dist(shoulder,target))))
+                if not k or t<20:
+                    reach(p,k,short,hold)
+                else:
+                    a=natural(p,k)
+                    wrist=add(lerp(a,short,hold),(0,20*sin(pi*hold)))
+                    p.anchor=(p.anchor[0],wrist)
+                    p.reachweight=(p.reachweight[0],hold)
+                p.grip=max(p.grip,.83*hold)
+    # The far palm catches the *back* of the pack during the belly
+    # slide. Its front edge only rolls into view as the child sits up.
+    if t<3.8:p.far_under=True
+    if 3.8<=t<4.94:
+        p.reachweight=(p.reachweight[0],p.reachweight[1]*sweep(t,3.8,4.94))
     for j,at in enumerate(PADDLES):
         dt=t-at
-        if -.51<dt<.88:
-            k=j%2
-            if k:p.botharms=True
-            xx,yy=track(dt,[(-.5,174,-77),(-.18,156,53),(.01,94,166),(.26,-32,181),(.48,-158,126),(.85,-187,-58)])
-            reach(p,k,(xx+(51 if k else -61),yy),ramp(dt,-.5,-.23,.44,.86))
-            p.tilt+=8*pulse(dt,0,.18)
-            p.lean+=7*pulse(dt,-.1,.21)-5*pulse(dt,.44,.19)
+        if not -.68<dt<.81:continue
+        # Dip a flipper into the vapour, sweep it backwards, then fold it
+        # up for recovery. The other wing stays clear of the backpack.
+        k=j%2
+        q=sweep(dt,-.68,-.10,.32)*(1-sweep(dt,.25,.81,.33))*(1-sweep(t,20.53,20.92))
+        pressure=ramp(dt,-.22,-.03,.26,.48)
+        p.tilt+=8*pulse(dt,0,.18)
+        p.lean+=5*pulse(dt,-.1,.21)-9*pulse(dt,.34,.19)
+        p.y+=14*z*pressure
+        p.sy*=1-.12*pressure
+        v,h=track(dt,[(-.68,7,1),(-.42,22,42),(-.17,61,78),(0,34,108),
+               (.22,-39,122),(.39,-91,72),(.55,-127,7),(.77,-115,-54)])
+        target=(v+(163 if k else -47),h)
+        o=p.shoulder(k)
+        target=lerp(o,target,min(1.,224/max(1,dist(target,o))))
+        reach(p,k,target,q*(1-p.reachweight[k]))
     return p
 def spinout(c,t):
     # Meadow followed in the same direction as the outgoing pack from the lake.
@@ -145,7 +189,9 @@ def shot(c,t):
     for j,at in enumerate(PADDLES):
         dt=t-at
         if .03<dt<.93:
-            pos=aboard(t,(-1 if not j%2 else 1)*(124+152*dt)-67,25-54*sin(dt*4))
+            # Pin the little cloud curl to the earlier wrist contact.
+            touch=tip(voyager(at),j%2)
+            pos=add(touch,(-132*dt,22-40*sin(pi*dt)))
             mist(c,*pos,193*dt,127*dt,t,j+3,.89*sin(dt*3.32),2,0)
             sparks(c,*pos,dt,8,143,.84,0xfff5e6,49+j,.63,496)
     if 12.37<t<23.8:

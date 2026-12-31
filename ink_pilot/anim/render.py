@@ -6,7 +6,8 @@ sys.path.insert(0,str(ROOT/'deps'))
 os.environ['OMP_NUM_THREADS']='1'
 os.environ['OPENBLAS_NUM_THREADS']='1'
 os.environ['MKL_NUM_THREADS']='1'
-import subprocess,time,argparse,json,importlib
+import subprocess,time,argparse,json,importlib,ast,hashlib
+from functools import lru_cache
 from concurrent.futures import ProcessPoolExecutor,as_completed
 from paint import canvas,pixels,cv2,np
 FPS=24
@@ -50,7 +51,36 @@ def render_part(job):
         print('done',hi-lo,round(time.monotonic()-start,1),file=f)
     partial.replace(target);done.write_text(json.dumps(job))
     return str(target)
+@lru_cache(None)
+def art_signature():
+    digest=hashlib.sha256()
+    for p in sorted((ROOT/'art').glob('*.png')):
+        digest.update(p.name.encode())
+        with p.open('rb') as fp:digest.update(hashlib.file_digest(fp,'sha256').digest())
+    return digest.digest()
+
+@lru_cache(None)
+def signature(module):
+    """Invalidate a rendered scene when an imported drawing module changes.
+    A change to a different station's acting need not invalidate the pilot."""
+    pending=[module,'render']
+    done=set()
+    digest=hashlib.sha256(art_signature())
+    while pending:
+        stem=pending.pop()
+        path=ROOT/'anim'/(stem+'.py')
+        if stem in done or not path.is_file():continue
+        done.add(stem)
+        code=path.read_text(encoding='utf-8-sig')
+        digest.update(stem.encode())
+        digest.update(code.encode())
+        for node in ast.walk(ast.parse(code)):
+            if isinstance(node,ast.ImportFrom) and node.module:pending.append(node.module)
+            elif isinstance(node,ast.Import):pending.extend(n.name for n in node.names)
+    return digest.hexdigest()[:16]
+
 def batches(jobs,workers=3):
+    jobs=[(*job[:-1],job[-1]+'-'+signature(job[1])) for job in jobs]
     start=time.monotonic()
     files=[ROOT/'render'/tag/f'{int(num):02}-{lo:04}-{hi:04}.mkv' for num,_,_,lo,hi,_,_,_,tag in jobs]
     missing=[]

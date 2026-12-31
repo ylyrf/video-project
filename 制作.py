@@ -60,7 +60,11 @@ def check():
     import csv
     assert sum(LENGTHS)==386 and sum(len(s[2]) for s in SCENES)==55
     art=sorted((ROOT/'art').glob('*.png'))
-    assert len(art)==37,'缺少画面素材'
+    from swatch import SHEETS
+    assert len(art)==37+len(SHEETS),'画面素材数量不匹配'
+    for key in SHEETS:
+        src=load('penguin_'+key)
+        assert (src.width(),src.height())==(1344,756),f'{key} 原稿尺寸有变，须校准取样坐标'
     for f in art:
         assert load(f.stem).width()>0
     load.cache_clear()
@@ -93,15 +97,26 @@ def check():
 
 def main():
     ap=argparse.ArgumentParser(description='《小企鹅的环球旅行日记 · 风在哪里》水墨彩绘制作工具')
-    ap.add_argument('mode',nargs='?',default='check',choices=['check','checksum','pilot','feature','all','verify','timing'],
-                    help='check 试绘，checksum 交付校验，pilot 样片，feature 整片，all 两条影片，verify 解码检查，timing 重建配乐时间表')
+    ap.add_argument('mode',nargs='?',default='check',choices=['check','checksum','motion','pilot','feature','all','verify','timing'],
+                    help='check 试绘，checksum 交付校验，motion 角色试镜与动作检查，pilot 样片，feature 整片，all 两条影片，verify 解码检查，timing 重建配乐时间表')
     ap.add_argument('--workers',type=int,default=3,help='并行渲染进程数，默认 3')
-    ap.add_argument('--fresh',action='store_true',help='改动程序或原画后，以输入内容生成新缓存目录。重复使用同样的命令可续跑')
+    ap.add_argument('--fresh',action='store_true',help='使用与常规渲染分开的缓存。两种模式都会核对所用程序和原画，重复执行可以续跑')
     args=ap.parse_args()
     if args.mode=='checksum':return checksum()
     if args.workers<1:ap.error('进程数至少为 1')
     ensure_tools()
     if args.mode=='check':return check()
+    if args.mode=='motion':
+        from review import plate_test,preview
+        from motion_check import controls,contacts,video
+        controls()
+        contacts()
+        plate_test()
+        preview(args.workers)
+        target=WORK/'qa'/'小企鹅_挥手与拍照_顺势落手.mp4'
+        video(target)
+        print('试镜与动作检查通过',target)
+        return
     if args.mode=='timing':
         from timing import score_marks,picture_marks
         score_marks();picture_marks();return
@@ -115,10 +130,7 @@ def main():
     qa=WORK/'qa'/'checks'
     if args.mode=='verify':
         verify(output/PILOT,True,qa);verify(output/MOVIE,False,qa);return
-    suffix=''
-    if args.fresh:
-        sources=sorted((WORK/'anim').glob('*.py'))+sorted((WORK/'art').glob('*.png'))
-        suffix='-'+hashlib.sha256(''.join(digest(p) for p in sources).encode()).hexdigest()[:12]
+    suffix='-fresh' if args.fresh else ''
     if args.mode in ['pilot','all']:
         mix_pilot()
         pilot(tag='pilot'+suffix,workers=args.workers)

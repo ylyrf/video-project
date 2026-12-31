@@ -33,33 +33,52 @@ def runner(t):
        (17.56,24,11,13,22),(18.28,17,24,-8,-3),(19.03,31,17,4,4)])
     if t<5:y=beat(t,0,ridge(x)+303,1.3,ridge(x)+184,1.79,ridge(x)+128,2.19,ridge(x)+134,2.83,ridge(x)+94,3.52,ridge(x)+83,4.33,ridge(x)+67,4.99,fall(x))
     p=on(t,x,y,z,yaw,look,tilt=tilt,lean=lean)
-    p.wing=track(t,[(0,111,67),(1.6,39,16),(2.19,64,28),(2.82,87,53),(3.51,79,64),(3.92,48,39),(4.33,51,29),(4.78,4,31),
-                 (5.27,157,39),(6.06,185,-14),(6.36,156,3),(6.95,119,41),(7.42,158,101),(8.09,148,17),(8.51,125,58),(9.36,151,49),
+    p.wing=track(t,[(0,111,67),(1.6,39,16),(2.19,64,28),(2.82,87,53),(3.51,79,64),(3.92,65,39),(4.33,61,29),(4.81,84,31),
+                 (5.42,157,39),(6.06,185,-14),(6.36,156,3),(6.95,119,41),(7.42,158,101),(8.09,148,17),(8.51,125,58),(9.36,151,49),
                  (10.53,177,-24),(11.65,62,143),(12.39,162,43),(13.04,42,163),(13.81,174,51),(14.68,113,-31),(15.61,165,-47),
                  (16.17,204,-48),(16.73,171,-22),(17.23,38,9),(17.89,52,-12),(18.71,81,52),(19,104,21)])
     p.blink=max(blink(t,1.33,2.24,3.43,4.36,5.63,6.24,7.23,8.36,9.58,12.18,13.68,15.14),ramp(t,16.74,17.08,18.51,18.95))
     p.open=beat(t,0,.18,1.93,.63,2.39,.12,3.76,.87,4.31,.22,5.41,.41,6.12,.98,6.72,.12,7.46,.65,8.58,.23,10.17,.82,12.06,.95,13.63,.51,15.16,1,16.23,.82,17.04,.31,17.46,.17,18.65,.82)
     p.smile=.98;p.mood=beat(t,1,.4,2.31,-.88,3.32,.41,4,.95,4.88,.19,5.87,.16,6.39,.92,7,-.21,8.31,-.43,9.31,-.73,10.36,.91,12.6,.26,16.35,.42,17.36,-.95,19,.37)
-    if t<4.84:
-        for k,px in enumerate((224,316)):
-            up=ramp(t,1.27,1.94,2.83,3.76)
-            if k==0:up+=ramp(t,3.73,4.11,4.62,4.82)
-            reach(p,k,local(p,(px+96*ramp(t,3.74,4.21,4.59,4.8),ridge(px)+9+33*ramp(t,3.74,4.13,4.62,4.84))),up)
+    if t<5.04:
+        p.far_under=True
+        p.camoff-=37*ramp(t,1.78,2.41,3.36,4.58)
+        for k,px in enumerate((214,350)):
+            up=sweep(t,1.19+.08*k,1.78+.09*k)*(1-sweep(t,3.24-.39*k,3.75-.15*k))
+            if k==0:up+=sweep(t,3.75,4.14)*(1-sweep(t,4.48,5.01))
+            # Plant the second contact forward and load that point through
+            # the final step. Sliding the target backwards turns the wrist.
+            ledge=px+82*sweep(t,3.63,4.09)
+            press=local(p,(ledge,ridge(ledge)+13+15*(1-sweep(t,1.67,2.35))))
+            reach(p,k,press,up)
+        p.bearing=(.89*ramp(t,1.29,1.91,2.83,3.77),0)
     if 4.84<t<7.48:
         q=ramp(t,5.27,5.91,6.57,7.38)
         footup=57*pulse(t,5.68,.19)
         p.feet=((-69-64*q,159-29*q,8*q),(72+88*q,163+21*q-footup,-.39*footup))
         p.y+=17*q;p.shownear=True
     if t>=6.74:
+        p.wing=(mix(p.wing[0],115,ramp(t,6.78,7.48,9.37,10.02)),p.wing[1])
         sc=smooth(6.76,7.47,t)
         sit(p,sc,(9+15*sin(t*5.2)+31*pulse(t,14.71,.49),14+18*sin(t*5.21+pi)+23*pulse(t,16.17,.34)))
         p.y+=7*sc+4*sin(7*t)*ramp(t,9.5,11.1,17.44,18.02)
         for at in (7.36,8.52,9.39):
             squash(p,.23*pulse(t,at,.145))
-        reach(p,0,(18,152),ramp(t,7.49,7.63,7.91,8.11))
-        reach(p,0,(-107,158),ramp(t,8.11,8.26,8.51,8.77))
-        reach(p,0,(-72,151),ramp(t,8.93,9.13,9.44,9.65))
-        reach(p,0,(-165,158),ramp(t,13.88,14.33,15.08,15.49))
+        # Three little pushes leave shallow crescents in the sloping sand.
+        # Each contact stays fixed until the flipper releases. During the
+        # descent, he trails his wing along the changing height of the dune.
+        for u,(a,b,c,d) in [(285,(7.26,7.61,7.83,8.01)),
+                            (303,(8.01,8.31,8.47,8.77)),
+                            (345,(8.77,9.11,9.38,9.81)),
+                            (x-63,(13.88,14.31,15.09,15.49))]:
+            f=sweep(t,a,b)*(1-sweep(t,c,d))
+            if not f:continue
+            p.lean-=f*11
+            p.sy*=1-.105*f
+            p.y+=12*f
+            p.head_dy+=3*f
+            reach(p,0,local(p,(u,fall(u)+1)),f)
+            p.bearing=(smooth(.65,.98,f),0)
         p.head_dy+=5.2*sin(14*t)*ramp(t,11.3,12.13,16.6,17.34)
         p.camangle+=17*sin(7*t)*ramp(t,9,10,17,17.5)
         p.packangle+=11*sin(t*8)*ramp(t,10.4,11.6,16.78,17.72)
@@ -67,6 +86,40 @@ def runner(t):
     p.hat+=13*pulse(t,17.41,.33)+7*sin(t*13.4)*ramp(t,13.43,14.11,17.51,18.51)
     if t>16.8:p.y+=250*smooth(16.95,18.75,t)
     return p
+def crest_contact(c,p,t,k):
+    # Sand hides the upper arm on approach. A curved flipper rolls over
+    # the ridge first. The two pads stop at different fixed points until
+    # the shoulders have cleared the edge. A moving crop of an entire
+    # profile leaves a disconnected fragment when the wrist is edge-on.
+    come=sweep(t,1.34+.18*k,1.91+.15*k)
+    free=sweep(t,2.84,3.35)
+    if come<=0 or free>=1:return
+    side=1-2*k
+    wx=(214,350)[k]+side*5
+    ang=degrees(atan2(ridge(wx+4)-ridge(wx-4),8))
+    cut=ridge(wx)
+    contact(c,wx-4*side,cut+11,21,5,0x6e341d,.58*come*(1-free))
+    with space(c,wx,cut,ang,side,1):
+        # Follow the emerged upper arm while rolling the distal end down
+        # onto the sloping sand. The top edge has no cut across the tip.
+        f=come*(1-free)
+        w=smooth(0,.55,f)
+        with space(c,13*(1-w),-2*(1-w),0,.31+.69*w,.11+.89*f):
+            # The pad rolls clear of the sand without fading through it.
+            edge=(19,-3)
+            rim=-15
+            reach=19
+            q=closed(edge,(14,-16,-8,-18,-15,-8),
+                       (-23,3,-21,15,-14,19),
+                       (-6,24,4,20,8,10),(12,4,13,0,*edge))
+            c.saveLayer(q.getBounds().makeOutset(3,3),sk.Paint(Alphaf=smooth(0,.08,f)))
+            fill(c,q,tint('wing'))
+            fill(c,q,shader((2,rim),(-4,reach),[0x50dfc7a7,0x80161924]))
+            line(c,path(edge,(14,-16,-8,-18,-15,-8),
+                       (-23,3,-21,15,-14,19),(-6,24,4,20,8,10)),0x35251e,1.21,.98,.26)
+            line(c,path((11,rim+8),(7,rim+2,-8,rim+1,-12,rim+9)),0xffdfa8,1.2,.65,.4)
+            c.restore()
+
 def furrow(c,x,op=1):
     if x<338:return
     pts=[(mix(331,x,i/98),fall(mix(331,x,i/98))) for i in range(99)]
@@ -155,16 +208,21 @@ def shot(c,t):
     if t<4.98:
         with mask(c,groundmask(c,t)):
             stamp(c,load('dune'),836,470.5,1672,941)
-        for k in [1,0]:
-            if t<1.72 or t>4.66:continue
-            with mask(c,closed((0,84),(1001,99),(975,566),(0,565))):
-                with space(c,p.x,p.y,0,p.size):arm(c,p,k)
+        for k in [1,0]:crest_contact(c,p,t,k)
+        if 3.24<t<4.77:
+            level=31*sweep(t,3.24,3.58)*(1-sweep(t,4.42,4.77))
+            with mask(c,poly([(u,ridge(u)-4) for u in range(0,923,6)]+[(u,ridge(u)+level) for u in range(923,-1,-6)])):
+                with space(c,p.x,p.y,0,p.size):arm(c,p,0)
         for j in range(19):
             u=t-4.24-j*.023
             if u>0:
                 x=338+321*u*u+u*91
                 y=ridge(x)+16+sin(j*21)*13+28*u
                 fill(c,ell(x,y,2+j%3,1.5),0xe99b34,.92)
+    if 7.5<t<15.77:
+        for j,(at,u) in enumerate(((7.61,285),(8.31,303),(9.11,345),(14.31,877),(14.73,951),(15.05,1025))):
+            q=t-at
+            if .0<q<.41:sparks(c,u,fall(u),q,9,63,.42,0xffd08a,35+j,.38,390)
     if 5.55<t<8:
         a=ramp(t,5.61,5.94,7.21,7.86)
         if a>0:pile(c,363,fall(318)+27,68,46*a)

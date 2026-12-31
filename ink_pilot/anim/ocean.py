@@ -14,7 +14,10 @@ def beach(t):
         (13.06,869,774,.645,32,12,-3,-14),(13.48,879,814,.665,13,-6,4,-8),(14.16,876,831,.69,7,6,1,2),(14.74,880,827,.69,17,31,14,11),(15.77,879,833,.689,35,51,4,7),
         (16.57,884,829,.692,25,6,-6,1),(17.56,880,830,.689,18,-12,4,5),(18.56,882,829,.689,22,29,4,0),(19.41,891,822,.689,8,5,-11,-5),(20.31,903,815,.69,12,-3,-13,-5),
         (21.19,912,824,.695,33,54,-9,5),(22,908,833,.693,65,89,-11,2)])
-    p=on(t,x,y,z,yaw,look,tilt=tilt,lean=lean,camera_on=False)
+    p=on(t,x,y,z,yaw,look,tilt=tilt,lean=lean)
+    # Tuck the little camera up against the chest when the waves reach him.
+    p.camlift=29*ramp(t,10.01,12.33,20.92,21.9)
+    p.camangle+=13*sin(6.7*t)*ramp(t,12.17,13.08,14.04,14.55)
     if t<2.16:
         q=beat(t,-.11,0,.42,.96,.89,2.13,1.44,3.56,2.16,5)
         stride(p,q,5,(402,822),(733,686),20,.71)
@@ -27,12 +30,13 @@ def beach(t):
         p.y-=27*pulse(t,2.63,.2)
     if 3.7<t<6.27:
         u=smooth(3.89,5.66,t);v=ramp(t,3.7,4.09,5.67,6.27)
-        p.x+=24*sin(t*3.72)*v
-        contact_point=add(linepoint(u),(-8,-8-27*(pulse(t,3.91,.16)+pulse(t,5.81,.19))))
+        p.x+=v*(10+14*u-7*sin(pi*u))
+        p.lean-=5*v
+        contact_point=add(linepoint(u),(-13,-10-19*(pulse(t,3.8,.12)+pulse(t,5.9,.16))))
         foot2=lerp((68,159),local(p,contact_point),v)
-        p.feet=(localfoot(p,(*lerp(p.world((-66,159)),(693,727),v),0)),(*foot2,-16*v))
+        p.feet=(localfoot(p,(*lerp(p.world((-66,159)),(708,728),v),0)),(*foot2,-16*v))
         p.shownear=True;p.toe=(0,.31*v)
-        squash(p,.17*v)
+        squash(p,.102*v)
     if 6.29<t<9.05:
         q=beat(t,6.29,0,6.95,.78,7.59,1.55,8.56,2)
         stride(p,q,2,(773,754),(758,814),13,.37)
@@ -68,7 +72,7 @@ def beach(t):
     p.smile=1
     return p,y
 def linepoint(u):
-    return (801+158*u,747-8*sin(pi*u)+3.6*sin(4.8*u))
+    return (801+119*u,747-8*sin(pi*u)+3.6*sin(4.8*u))
 def scrawl(c,t):
     a=smooth(3.89,5.66,t);b=smooth(12.62,13.27,t)
     if a<=b:return

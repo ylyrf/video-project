@@ -40,11 +40,13 @@ def gesture(t):
     p.tailside=1
     if t<3.27:
         q=beat(t,1.3,0,1.81,1.03,2.29,2.59,2.78,3.97,3.21,5)
-        stride(p,q,5,(953,854),(431,808),27,1,airtime=12)
+        stride(p,q*4/5,4,(953,854),(431,808),26,.82,airtime=13)
     if t>15:
         q=beat(t,15.44,0,16.07,.68,16.77,1.76,17.34,2.67,18.34,4)
         stride(p,q,4,(431,808),(796,837),19,.71)
+        before=p.size
         p.size*=1-.24*smooth(16.87,19.8,t)
+        p.y+=(before-p.size)*177
         p.y+=(.62-p.size)*177
     p.scarfwind=.38+.22*sin(2.92*t)+.36*uncover
     p.scarflift=7*sin(3*t)+11*uncover
@@ -56,23 +58,41 @@ def gesture(t):
     p.eye_y=-.85;p.eye_x=.72*sin(3.14*t)
     squash(p,.31*pulse(t,.77,.13)+.32*ramp(t,2.1,2.68,3.51,4.27))
     p.lift=7*pulse(t,.87,.18)
-    if 3.49<t<16.2:
+    if 3.49<t<16.78:
+        returning=p.wing
         p.wing=(109+12*sin(3.3*t)-41*uncover,beat(t,3.5,68,4.94,28,5.49,17,6.53,4,7.21,51,8.64,3,10.81,2,11.28,38,12.83,5,13.26,9,14.67,64,15.66,-13))
-        p.botharms=True
-        hit=sum(pulse(t,j,.094) for j in HAND_BEATS)
+        p.wing=lerp(returning,p.wing,sweep(t,3.49,3.91)*(1-sweep(t,15.83,16.78)))
+        p.far_under=True
+        hit=max(pulse(t,j,.155) for j in HAND_BEATS)
         prepare=sum(pulse(t,j-.125,.063) for j in HAND_BEATS)
         p.tilt+=3.8*first+4*second
         p.y+=p.size*(8*prepare-16*hit+5*first)
         setsoles(p,16*hit-8*prepare-5*first)
         p.head_dx+=7*first
         p.lean+=3*hit
-        reach(p,1,local(p,(target[0]+6,target[1]+2)),max(hit,.57*ramp(t,5.72,6.01,6.39,6.85),.47*ramp(t,8.65,8.98,10.23,10.57)))
+        # The leaf rebounds after the contact. Only follow its tip while
+        # applying pressure, then bring the wrist back toward the chest.
+        touch=local(p,(target[0]+5,target[1]+2));stem=p.shoulder(1)
+        goal=lerp(stem,touch,min(1.,228/max(1,dist(stem,touch))))
+        # Keep the wrist above the leaf between taps. Only the final
+        # few centimetres follow the springing tip on a fast double beat.
+        ready=max(ramp(t,5.48,6.07,6.42,6.99),ramp(t,8.33,8.94,10.31,10.98),
+                  ramp(t,12.04,12.57,12.96,13.58))
+        guide=add(local(p,(604,517)),(0,-21-8*sin(4*t)))
+        guide=lerp(stem,guide,min(1.,214/max(1,dist(stem,guide))))
+        # Contact is at the leaf position on the beat. Its subsequent
+        # recoil is faster than the bird's wrist and should not drag it.
+        if hit>0:
+            at=min(HAND_BEATS,key=lambda h:abs(t-h))
+            aim=local(p,add(stems(at)[-1],(5,2)))
+            goal=lerp(stem,aim,min(1.,228/max(1,dist(stem,aim))))
+        reach(p,1,lerp(guide,goal,hit),max(ready,hit))
     if 14.8<t<17.28:
         # The far flipper lifts the leaf on the same side as the rain taps.
         # Let go as the stem springs back before crossing the eyes.
-        p.botharms=True
+        p.far_under=True
         q=local(p,target);root=p.shoulder(1)
-        goal=lerp(root,q,min(1.,252/max(1,dist(q,root))))
+        goal=lerp(root,q,min(1.,229/max(1,dist(q,root))))
         reach(p,1,goal,ramp(t,14.87,15.45,15.74,16.48))
     return p
 

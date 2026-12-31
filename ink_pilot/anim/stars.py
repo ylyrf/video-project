@@ -53,9 +53,24 @@ def land(c,t):
     u=ramp(t,2.8,3.04,3.39,3.62)
     p.feet=((-64-101*u,158-45*u,39*u),
             (68+66*test+103*u,157-39*test+52*pulse(t,2.29,.097)-42*u,-19*test-36*u))
-    p.shownear=u>.03
-    p.wing=(beat(t,0,121,1.6,145,2.61,93,2.92,184,3.31,207,3.77,58,4.17,119,4.6,102,5.87,39),
-             beat(t,0,47,1.63,25,2.3,16,2.74,88,3.33,-55,3.72,45,4.08,73,5.71,97))
+    # The cloud slows before the last two balancing steps. The toes
+    # alternate on its upper surface; on the last step they test the air.
+    if t<1.68:
+        walk=sweep(t,-.12,1.68,.22)
+        speed=sin(pi*walk)**.6
+        for k in (0,1):
+            ax,ay,r=p.feet[k]
+            a=2*pi*walk+k*pi
+            roll=sin(a)*speed
+            lift=max(0,roll)
+            pts=list(p.feet)
+            pts[k]=(ax-58*cos(a)*speed,ay-34*lift,13*lift*cos(a))
+            p.feet=tuple(pts)
+        p.y-=5*sin(pi*2*walk)**2
+        p.lean+=2.6*sin(2*pi*walk)
+    p.air=u
+    p.wing=(beat(t,0,121,1.6,145,2.51,107,2.94,163,3.23,191,3.96,92,4.44,113,5.24,121,6,112),
+             beat(t,0,47,1.63,25,2.3,16,2.64,64,3.29,-37,3.97,59,4.28,70,5.75,86))
     p.blink=max(blink(t,1.65,2.75,4.91,5.8),ramp(t,3.51,3.62,3.74,3.91))
     p.mood=.12+.71*test+.79*pulse(t,4.41,.46)
     p.open=beat(t,0,.57,1.78,.31,2.38,.1,3.23,.8,3.69,.13,4.24,.61,4.76,.37,5.36,.04,6,.52)
@@ -63,9 +78,9 @@ def land(c,t):
     p.scarfwind=beat(t,0,1,1.82,.39,2.73,.44,3.45,1,4.22,.49,4.94,.88,6,.42)
     p.scarflift+=21*u
     p.hat-=9*u-5*pulse(t,3.66,.18)
-    squash(p,.31*pulse(t,2.79,.16)+.41*pulse(t,3.69,.12))
-    p.camlift=26*ramp(t,5,5.37,5.62,6)
-    reach(p,0,(51,-11),ramp(t,4.97,5.34,5.62,6))
+    squash(p,.211*pulse(t,2.76,.19)+.29*pulse(t,3.69,.154))
+    p.camlift=18*ramp(t,4.94,5.47,5.52,6.08)
+    reach(p,0,shutter_grip(p,0),sweep(t,4.83,5.36)*(1-sweep(t,5.42,6.16)))
     if t<2.92:contact(c,xx,yy,79,11,0x876988,.64)
     if t>2.93:under(c,p,756,.68*smooth(3.03,3.57,t))
     draw(c,p)
@@ -80,12 +95,20 @@ def device(c,t,x=393,y=675,angle=0,strap=1):
             line(c,path((-21,-6),(-98,45,-47,51,-113,39),(-64,57,-42,62,17,17)),0x452718,5,.98,.63)
             line(c,path((-21,-6),(-98,45,-47,51,-113,39),(-64,57,-42,62,17,17)),0xc18455,2,.91,.52)
     with space(c,x,y,angle):
-        stamp(c,parts('cam'),0,0,64,56)
+        camera_body(c,0,0,0,.562,.568)
         if t<SHUTTER:
             glow=max(pulse(t,at,.094) for at in TIMER)
             if glow>.01:
                 blot(c,16,-11,21,17,0xff6130,glow)
                 fill(c,ell(16,-11,3.2,3.2),0xfff9a1,glow)
+def with_hands(p,t,x,y,angle,strap):
+    """Keep both tips in front of the same camera between set and pickup."""
+    def prop(c,bird):
+        with space(c,0,0,0,bird.flip/bird.size,1/bird.size):
+            c.translate(-bird.x,-bird.y)
+            device(c,t,x,y,angle,strap)
+    p.after_body=prop
+
 def set_timer(c,t):
     cam=track(t,[(6,2.1,505,594),(7.51,2.23,461,591),(8.35,2.17,473,589),
                  (9.2,1.72,644,580),(10.76,1.42,771,566),(11.49,1.49,841,578),(13,1.63,950,589)])
@@ -95,7 +118,7 @@ def set_timer(c,t):
               (7.08,516,8,66,62,17),(7.39,504,17,74,59,14),(7.71,512,6,66,61,-2),
               (7.95,507,12,62,65,10),(8.31,506,20,64,58,19),(8.54,518,6,49,8,6),(9,530,-9,0,-41,-7)])
         p=on(t,x,756,.56,yaw,look,-1,lean=lean,tilt=tilt,camera_on=t<6.64)
-        p.wing=(81,beat(t,6,73,6.7,51,7.4,7,7.9,74,8.4,101,8.92,44))
+        p.wing=(beat(t,6,100,6.7,73,7.42,66,8.4,83,9,121),beat(t,6,71,6.74,51,7.4,42,8.09,72,8.55,69,9,61))
         p.open=beat(t,6,.39,6.83,.16,7.5,.09,7.83,.4,8.25,.05,8.72,.7,9,.57)
         p.blink=blink(t,6.31,7.46,8.31,8.89)
         p.scarfwind=.38+.06*sin(7*t)
@@ -105,11 +128,18 @@ def set_timer(c,t):
         p.camlocal=local(p,(cx,cy))
         if t>=6.64:
             contact(c,393,698,42,7,0x33212a,.73*smooth(7.08,7.37,t))
-            device(c,t,cx,cy,angle,smooth(6.83,7.37,t))
-        hx,hy=track(t,[(6.65,466,642),(6.95,441,615),(7.36,412,669),(7.71,448,613),
-            (8.05,389,627),(8.29,386,653),(8.51,429,615),(8.71,496,600)])
-        reach(p,0,local(p,(hx,hy)),ramp(t,6.09,6.53,8.49,8.84))
-        reach(p,1,local(p,(cx-2,cy+3)),ramp(t,6.34,6.73,7.38,7.69))
+            with_hands(p,t,cx,cy,angle,smooth(6.63,7.37,t))
+        # Hold the case through the set-down. The near tip releases the
+        # lower edge, lifts over the shutter button and depresses it once.
+        hx,hy=track(t,[(7.37,413,677),(7.68,436,632),(7.96,414,632),
+                 (8.22,409,651),(8.29,409,656),(8.39,410,649),(8.61,435,635),(8.95,474,665)])
+        if t<7.37:hx,hy=add((cx,cy),turn((20,2),angle))
+        g=sweep(t,6.02,6.56)*(1-sweep(t,8.44,8.98))
+        far=sweep(t,6.21,6.64)*(1-sweep(t,7.37,7.98))
+        p.far_under=True
+        p.grip=g*.91
+        reach(p,0,local(p,(hx,hy)),g)
+        reach(p,1,local(p,add((cx,cy),turn((-29,9),angle))),far)
     else:
         contact(c,393,698,42,7,0x33212a,.73)
         device(c,t)
@@ -117,8 +147,7 @@ def set_timer(c,t):
         look=beat(t,9,41,9.63,63,10.21,49,10.71,24,11.34,-39,11.89,-16,12.57,-5,13,-3)
         p=on(t,530,756,.56,yaw,look,1,camera_on=False)
         q=beat(t,9,0,9.32,.64,9.71,2.12,10.24,4.22,10.68,5.78,11.1,6.58,11.43,7)
-        stride(p,q,7,(530,756),(1006,760),41,1.38,heel=1.26,airtime=51)
-        p.shownear=9.28<t<11.33
+        stride(p,q*5/7,5,(530,756),(1006,760),33,.93,heel=1.06,airtime=20)
         p.lean+=beat(t,9,9,9.39,5,10.3,6,10.96,-11,11.34,5,11.72,-4,12.18,9,12.58,2,13,3)
         p.wing=tuple(mix(u,v,smooth(11.18,11.72,t)) for u,v in zip(p.wing,(152-41*smooth(11.98,12.66,t),37+35*smooth(11.98,12.66,t))))
         p.tilt+=beat(t,9,-6,9.87,-2,10.49,-5,11.17,-12,11.6,4,11.92,12,12.26,-8,12.73,0,13,2)
@@ -158,15 +187,19 @@ def portrait(t):
     sit(p,smooth(17.12,16.33,t),(36*pulse(t,15.39,.21),37*pulse(t,14.49,.27)+24*pulse(t,15.86,.16)))
     squash(p,.23*pulse(t,14.65,.15)+.14*pulse(t,15.06,.13)+.22*pulse(t,16.75,.14))
     if t<16.88:
-        reach(p,0,p.upper((-51,29+72*smooth(15.93,16.34,t))),ramp(t,15.66,15.98,16.21,16.65))
+        reach(p,0,p.upper((-62,49+65*sweep(t,15.93,16.39))),sweep(t,15.44,16.05)*(1-sweep(t,16.13,16.78)))
         scarf_over(p,beat(t,13.89,0,14.25,.37,14.48,1,14.85,.85,15.32,.33,15.96,.74,16.67,0),
                    beat(t,14.22,.61,14.47,1,14.89,.75,15.31,.18,15.92,.51,16.43,0))
     else:
         q=beat(t,16.88,0,17.21,.63,17.62,2.37,18.16,5.07,18.6,6.66,19.11,7)
-        stride(p,q,7,(1006,760),(509,756),36,1.3,heel=1.21,airtime=44)
-        p.shownear=t<18.99
-        reach(p,0,local(p,add(handheld(t)[:2],(18,11))),smooth(18.83,19.24,t))
-        if t>19.22:reach(p,1,local(p,handheld(t)[:2]),smooth(19.22,19.6,t))
+        stride(p,q*5/7,5,(1006,760),(509,756),33,.95,heel=1.04,airtime=21)
+        if t>18.65:
+            hx,hy,angle=handheld(t)
+            g=sweep(t,18.65,19.22)
+            p.far_under=True
+            p.grip=.89*g
+            reach(p,0,local(p,add((hx,hy),turn((20,1),angle))),g)
+            reach(p,1,local(p,add((hx,hy),turn((-29,8),angle))),sweep(t,18.78,19.29))
     return p
 def handheld(t):
     return track(t,[(19.22,393,675,0),(19.47,402,633,-16),(19.88,422,595,-17),(20,420,598,-14)])
@@ -178,11 +211,11 @@ def laugh(c,t,expose=False):
     p=portrait(t)
     if not expose:
         contact(c,393,698,42,7,0x33212a,.73*smooth(19.51,19.21,t))
-        if t<19.42:device(c,t,*handheld(t),1-.37*smooth(19.21,19.67,t))
+        if t<18.65:device(c,t)
+        else:with_hands(p,t,*handheld(t),1-.37*smooth(19.21,19.67,t))
     under(c,p,760-4*smooth(17.1,19.1,t))
     draw(c,p)
     if not expose:
-        if t>=19.42:device(c,t,*handheld(t),1-.37*smooth(19.21,19.67,t))
         screen(c,0xfff2d1,.82*pulse(t,SHUTTER+.034,.071))
 @lru_cache(1)
 def snapshot():
@@ -203,27 +236,28 @@ def final_view(c,t):
                (25.87,146,162,-13,-4),(27.12,145,151,-11,-2),(28,146,155,-12,-3)])
         p=on(t,666,753,.475,yaw,look,1,tilt=tilt,lean=lean,camera_on=False,bag=False)
         p.wing=(beat(t,22,112,22.94,70,23.56,84,24.89,102,26.17,71,27.31,92),53)
-        sit(p,smooth(22.12,22.98,t))
+        down=sweep(t,22.05,22.99)
+        sit(p,down)
+        # Seen from behind, the feet project beyond the belly towards
+        # the valley, never on top of the bird's back.
+        p.sit=0
+        p.feet=tuple(tuple(mix(a,b,down)for a,b in zip(u,v))for u,v in zip(p.feet,((-16,86,-38),(111,73,-45))))
         p.scarfwind=beat(t,21.5,.56,23.87,.69,24.61,.86,25.93,.52,27.3,.067,28,.12)
         p.scarflift+=13*pulse(t,24.73,.68)-17*smooth(25.44,27.13,t)
-        place=smooth(22.47,23.26,t)
-        cx,cy=lerp((734,627),(790,728),place)
-        reach(p,0,local(p,(cx-17,cy-9)),smooth(23.83,23.28,t))
+        place=sweep(t,22.34,23.26)
+        cx,cy=lerp((765,624),(790,728),place)
+        reach(p,0,local(p,(cx-17,cy-9)),1-sweep(t,23.27,24.13))
         under(c,p,753)
         draw(c,p)
         loosebag(c,531,700,106,-7,True)
-        if t>=22.45:
+        if t>=21.64:
             contact(c,790,753,33,7,0x533423,.75*place)
-            with space(c,cx,cy,4-18*(1-place),-1,1):stamp(c,parts('cam'),0,0,61,52)
+            with space(c,cx,cy,4-18*(1-place),-1,1):camera_body(c,0,0,0,.544,.576)
     c.restore()
     if t<22.65:
         # A brief in-camera dissolve replaces the overlapping views.
         v=smooth(21.79,22.65,t)
         c.saveLayer(None,sk.Paint(Alphaf=1-v))
-        with space(c,0,0):
-            plate(c,'summit',(1.82,948,310),1)
-            stars(c,t,146,(120,12,1489,321))
-            for j in range(3):mist(c,674+j*434,557,811,196,t,8+j,.48)
         memory(c,889+19*sin(t*2.12)+82*u,464+9*sin(t*3.87)+787*u,1013-416*u,2.7*sin(2*t)+14*u,snapshot(),.11*pulse(t,20.06,.2))
         c.restore()
     screen(c,0x0a1020,smooth(26.72,27.94,t))

@@ -25,37 +25,76 @@ def rival(t):
     p.eye_x=beat(t,0,1,2.9,-1,5.2,1,8.2,1,8.8,-1,9.6,1,16.9,1,18,0,18.7,-1,19.4,1,20.3,-1,21.5,1,24.6,-1)
     p.mood=beat(t,0,.23,3.9,.08,5.32,.97,6.28,-.31,6.92,-.71,7.83,.88,8.79,.26,9.69,-.64,10.82,.96,11.64,.46,12.62,-.84,14.1,-.83,14.83,.38,17.24,.89,19.5,.87,21.91,.28,23.43,.3)
     if 5.8<=t<12.51:
-        # Toe taps, first near, then far. One sole remains planted as the other swings out.
-        aa=beat(t,6,0,6.68,.03,7.33,.67,7.79,1,7.98,.93,8.59,0)
-        bb=beat(t,9.22,0,9.74,.24,10.34,.84,10.57,1,10.74,.87,11.16,.12,11.48,0)
-        fx=beat(t,6,0,6.8,-11,7.78,38,8.61,0,9.51,-18,10.62,32,11.45,0)
-        p.x-=fx
-        vy=79*pulse(t,7.32,.27)+34*pulse(t,8.23,.18)
-        vy2=109*pulse(t,10.08,.27)+45*pulse(t,10.89,.15)
-        p.feet=((-64+332*aa-fx/p.size,159-vy,-41*vy/90),(69+207*bb-fx/p.size,159-vy2,-38*vy2/104))
-        p.shownear=aa>.16;p.toe=(vy*.004,vy2*.004)
-        p.wing=(111+54*aa-95*bb,73-86*aa+69*bb)
-        squash(p,.16*aa+.21*bb)
+        # Only the forward foot plays with the shadow. The heel of the
+        # supporting foot rolls on the second tap, never passing through it.
+        aa=beat(t,6.32,0,6.79,.06,7.36,.68,7.78,1,7.97,.95,8.61,0)
+        bb=beat(t,9.32,0,9.84,.27,10.24,.89,10.54,1,10.68,.91,11.31,0)
+        lift1=65*pulse(t,7.23,.301)+31*pulse(t,8.24,.193)
+        lift2=75*pulse(t,10.06,.278)+49*pulse(t,10.93,.191)
+        touch=pulse(t,7.8,.132)+pulse(t,10.57,.152)
+        shift=12*pulse(t,6.94,.32)+16*pulse(t,9.82,.30)-15*aa-24*bb
+        p.x+=shift
+        ankle=shift/p.size
+        toe=22*touch-27*lift1/65-37*lift2/75
+        heel=19*pulse(t,10.54,.28)
+        p.feet=((-64+ankle+heel*.08,159-heel*.49,heel),
+                (69+ankle+113*aa+141*bb,158-lift1-lift2-31*abs(si(toe)),toe))
+        p.toe=(.02*heel,.0037*(lift1+lift2))
+        p.wing=(110+52*aa+34*bb,70-94*aa-50*bb)
+        p.tilt+=3*aa+2*bb
+        p.scarflift+=5*aa+9*bb
+        squash(p,.081*aa+.071*bb+.055*touch)
         p.blink=max(p.blink,.96*pulse(t,9.14,.08))
-    if t>=12.34:
-        p.wing=(108+38*ramp(t,12.45,12.99,14.06,14.53),72-51*ramp(t,12.18,13.2,14.08,14.54))
-        squash(p,.52*ramp(t,12.39,13.11,14.11,14.43))
+    if 12.34<=t<14.12:
+        gather=smooth(12.42,13.08,t)
+        p.wing=(108+46*gather,72-53*gather)
+        squash(p,.36*gather)
     if t>=14.12:
-        q=beat(t,14.12,0,14.46,.79,14.93,2.52,15.41,4.61,15.83,6.27,16.21,7.76,16.86,9.22,17.42,10)
-        stride(p,q,10,(1236,719),(510,752),47,1.25,airtime=31)
-        p.y-=44*sin(pi*q/10)**2
-        if t<14.43:squash(p,.5*smooth(14.43,14.12,t))
-        jump=ramp(t,15.08,15.65,15.67,16.01)
-        p.y-=83*jump;p.wing=(p.wing[0]+71*jump,p.wing[1]-75*jump)
-        if t>16.59:
-            w=smooth(16.59,17.36,t)
-            a,b=track(t,[(16.51,112,43),(17.19,16,-16),(17.51,-19,28),(17.94,166,-54),(18.27,136,12),(18.61,188,-39),(18.97,144,29),(19.44,107,61),(20.27,84,51),(21.28,117,56),(22.78,94,75),(24.5,117,62),(25.8,94,41)])
-            p.wing=(mix(p.wing[0],a,w),mix(p.wing[1],b,w));p.botharms=True
+        q=beat(t,14.12,0,14.6,.95,15.07,2.28,15.55,3.32,15.97,4.10,
+                   16.52,5.91,16.97,7.15,17.44,8)
+        start=smooth(14.49,14.12,t)
+        p.wing=(108+46*start,72-53*start)
+        stride(p,q,8,(1236,719),(510,752),38,1.02,airtime=19)
+        p.y-=44*sin(pi*q/8)**2
+        if t<14.49:squash(p,.36*start)
+        # A single suspended stride. Hold the flight pose past the apex
+        # before folding into the landing. No running in midair.
+        jump=sweep(t,15.09,15.47)*(1-sweep(t,15.61,15.98))
+        # The arms open before take-off and float down after the feet
+        # make contact. Their arc must not follow every running swing.
+        hands=sweep(t,14.94,15.48,.36)*(1-sweep(t,15.55,16.37,.40))
+        flight=clip((t-15.145)/.775)
+        if hands:
+            held_a=(206+8*flight,-47+9*flight)
+            rest=lerp(p.wing,(132,36),sweep(t,15.02,15.44)*(1-sweep(t,16.08,16.52)))
+            p.wing=lerp(rest,held_a,hands)
+        if jump:
+            height=81*sin(pi*flight)**1.13
+            p.y=mix(p.y,p.floor-p.size*181-44*sin(pi*q/8)**2,jump)-height
+            p.lean=mix(p.lean,1+6*flight,jump)
+            p.look=mix(p.look,42+6*flight,jump)
+            p.tilt=mix(p.tilt,-11+13*flight,jump)
+            p.air=jump;p.sit=.12*jump
+            p.open=mix(p.open,.96,jump)
+            p.yaw=mix(p.yaw,37,jump)
+            p.scarflift+=14*jump
+            held=((-38+32*flight,108+19*flight,-82+9*flight),
+                  (166-18*flight,82+37*flight,-57+20*flight))
+            p.feet=tuple(tuple(mix(a,b,jump) for a,b in zip(v,w)) for v,w in zip(p.feet,held))
+            p.toe=(mix(p.toe[0],.95,jump),mix(p.toe[1],.83,jump))
+            p.shownear=jump>.29
+            p.sy=mix(p.sy,1.022,jump)
+        if t>16.79:
+            w=smooth(16.79,17.43,t)
+            a,b=track(t,[(16.75,104,49),(17.19,145,-28),(17.55,164,9),(17.94,193,-48),
+                     (18.29,141,26),(18.61,173,-22),(18.97,141,31),(19.44,108,64),
+                     (20.27,84,51),(21.28,117,56),(22.78,94,75),(24.5,117,62),(25.8,94,41)])
+            p.wing=(mix(p.wing[0],a,w),mix(p.wing[1],b,w))
             p.hat+=8*sin(15*t)*ramp(t,17.21,17.51,18.42,18.96)
-            p.camangle+=25*sin(t*10)*ramp(t,17.11,17.51,18.53,19.14)
-            f=ramp(t,17.19,17.51,18.13,18.46)
-            p.feet=((-64-62*f,159-103*f,34*f),p.feet[1])
-            squash(p,.31*pulse(t,17.59,.24))
+            p.camangle+=19*sin(t*10)*ramp(t,17.11,17.51,18.53,19.14)
+            f=ramp(t,17.26,17.6,18.13,18.48)
+            p.feet=(tuple(mix(a,b,f) for a,b in zip(p.feet[0],(-143,92,41))),p.feet[1])
+            squash(p,.19*pulse(t,17.56,.23))
             p.scarflift+=17*pulse(t,17.76,.47)
         bow(p,ramp(t,23.06,23.5,23.82,24.41))
     return p
@@ -82,10 +121,10 @@ def shot(c,t):
         with space(c,u,v,7*sin(2*t+k),1,.41):petal(c,0,0,.96,k*175,.91,0xffb4ae)
     canopy(c,t)
     blossom_fall(c,t,42,39,.93,(-12,-38,1706,932),.88,-1)
-    yy=719+53*(1-smooth(.06,2.67,t))
+    yy=p.floor if p.floor is not None else 719
     if t>14.1:
         u=clip((1236-p.x)/726)
-        yy+=33*u-44*sin(pi*u)**2
+        yy=719+33*u-44*sin(pi*u)**2
     shadeop=1-ramp(t,16.36,17.73,20.95,22.78)
     sy=.312
     skew=-2.37
@@ -97,7 +136,7 @@ def shot(c,t):
         x,y=track(t,[(5.16,978,827),(7.61,974,827),(8.04,907,789),(8.97,908,812),(10.48,883,810),(11.31,798,756),(13.83,741,783),(15.45,483,678),(17,349,562),(19.26,296,706),(22.48,251,812),(23.64,237,822),(24.26,319,519),(24.69,528,334),(25.11,709,444),(25.89,688,448)])
     petal(c,x,y,1.85,23+53*si(t*119)*(1-ramp(t,4.94,5.18,7.51,7.83)),.99,0xf37787)
     if t>7.6:
-        for j,(at,u,v) in enumerate([(7.82,1090,719),(10.54,1080,719),(14.6,1140,696),(16.1,609,701),(17.31,449,752)]):
+        for j,(at,u,v) in enumerate([(7.82,1132,719),(10.54,1114,719),(14.6,1140,696),(16.1,609,701),(17.31,449,752)]):
             for k in range(6):
                 q=t-at-.03*k
                 if 0<q<.91:

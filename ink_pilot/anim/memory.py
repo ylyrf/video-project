@@ -30,11 +30,17 @@ def roundbox(x,y,w,h,r):
     p=sk.Path();p.addRoundRect(sk.Rect.MakeXYWH(x,y,w,h),r,r)
     return p
 
-@lru_cache(1)
-def exposure():
-    # As in the shutter shot, the first photo only shows a high strip of the sky.
-    return segment(load('snow'),943,18,355,187)
-def memory(c,x,y,w,angle=0,picture=None,light=0):
+def view_sample(c,scale=.88,at=(.5,.5)):
+    """Live still from the current film surface, before the actor is painted.
+    The screen has its own aspect, with no stretch and no substitute scenery."""
+    image=c.getSurface().makeImageSnapshot()
+    ww,hh=image.width(),image.height()
+    h=min(round(hh*scale),int(ww*257/407))
+    w=round(h*407/257)
+    x=round(clip(ww*at[0]-.5*w,0,ww-w))
+    y=round(clip(hh*at[1]-.5*h,0,hh-h))
+    return segment(image,x,y,w,h)
+def memory(c,x,y,w,angle,picture,light=0,focus=0):
     with space(c,x,y,angle,w/580):
         for k in (-1,1):
             lug=roundbox(k*291-12,-138,24,40,8)
@@ -53,9 +59,18 @@ def memory(c,x,y,w,angle=0,picture=None,light=0):
         fill(c,border,0x312a27);edge(c,border,4,0xf4e8d1)
         viewport=roundbox(-243,-113,407,257,4)
         with mask(c,viewport):
-            stamp(c,exposure() if picture is None else picture,-40,16,458 if picture else 590,259)
+            stamp(c,picture,-39.5,15.5,max(408.5,258*picture.width()/picture.height()))
             fill(c,poly([(-210,151),(-42,-125),(-4,-125),(-166,151)]),0xfffcf7,.22)
             fill(c,poly([(-159,151),(8,-125),(24,-125),(-143,151)]),0xfffcf7,.16)
+            if focus:
+                # Slightly converging focus brackets, aligned with the lens centre.
+                for i in (-1,1):
+                    for j in (-1,1):
+                        with space(c,-39.5,15.5,0,i,j):
+                            u=47+15*(1-focus);v=.71*u
+                            tick=path((u-16,v),(u,v),(u,v-15))
+                            line(c,tick,0x533629,4,.36,1)
+                            line(c,tick,0xfffcf1,2.5,.93,.6)
             if light:screen(c,0xfffdf2,light)
         edge(c,viewport,3.4,0x301a15)
         eye=roundbox(-229,-184,117,38,7)
